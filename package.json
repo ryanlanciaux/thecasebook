@@ -1,0 +1,26 @@
+{
+  "name": "casebook-workspace",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.14.0",
+  "scripts": {
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test",
+    "check:isolation": "node scripts/check-isolation.mjs",
+    "check:browser": "node scripts/check-browser.mjs",
+    "check:shoot": "node scripts/check-shoot.mjs",
+    "check:mcp": "node scripts/check-mcp.mjs",
+    "casebook": "pnpm -C examples/host-app exec casebook",
+    "check:devtools": "node scripts/check-devtools.mjs",
+    "check:cli": "node scripts/check-cli.mjs",
+    "build": "pnpm -C packages/casebook build",
+    "check:pack": "node scripts/check-pack.mjs"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "pixelmatch": "8.0.0",
+    "playwright": "1.65.1",
+    "pngjs": "7.0.0"
+  }
+}

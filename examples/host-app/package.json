@@ -1,0 +1,25 @@
+{
+  "name": "host-app",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 5310 --strictPort",
+    "build": "vite build",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@effect/ui": "https://pkg.pr.new/Effect-TS/ui/@effect/ui@d795fa2",
+    "@effect/ui-kit": "https://pkg.pr.new/Effect-TS/ui/@effect/ui-kit@d795fa2",
+    "@typeonce/effect-machine": "0.47.1",
+    "effect": "4.1.7"
+  },
+  "devDependencies": {
+    "@effect/platform-node": "4.1.7",
+    "@effect/ui-devtools": "https://pkg.pr.new/Effect-TS/ui/@effect/ui-devtools@d795fa2",
+    "@tailwindcss/vite": "^4.3.5",
+    "casebook": "workspace:*",
+    "tailwindcss": "4.3.5",
+    "typescript": "6.0.2",
+    "vite": "8.4.0"
+  }
+}

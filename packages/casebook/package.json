@@ -1,0 +1,93 @@
+{
+  "name": "casebook",
+  "license": "MIT",
+  "version": "0.0.0",
+  "private": true,
+  "description": "A component gallery for Effect UI apps, built on Effect UI cases.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./machine": "./src/machine.ts",
+    "./vite": "./src/vite.ts",
+    "./frame": "./src/frame/frame.ts",
+    "./shell": "./src/shell/shell.ts",
+    "./shell.css": "./src/shell/shell.css",
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "casebook": "./src/cli/bin.ts"
+  },
+  "files": [
+    "dist",
+    "src",
+    "README.md"
+  ],
+  "publishConfig": {
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "./machine": {
+        "types": "./dist/machine.d.ts",
+        "default": "./dist/machine.js"
+      },
+      "./vite": {
+        "types": "./dist/vite.d.ts",
+        "default": "./dist/vite.js"
+      },
+      "./frame": {
+        "types": "./dist/frame/frame.d.ts",
+        "default": "./dist/frame/frame.js"
+      },
+      "./shell": {
+        "types": "./dist/shell/shell.d.ts",
+        "default": "./dist/shell/shell.js"
+      },
+      "./shell.css": "./dist/shell/shell.css",
+      "./package.json": "./package.json"
+    },
+    "bin": {
+      "casebook": "./dist/cli/bin.js"
+    }
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "build": "tsc -p tsconfig.build.json && node -e \"require('node:fs').copyFileSync('src/shell/shell.css','dist/shell/shell.css')\""
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "pixelmatch": "8.0.0",
+    "playwright": "1.65.1",
+    "pngjs": "7.0.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@effect/ui": "https://pkg.pr.new/Effect-TS/ui/@effect/ui@d795fa2",
+    "@effect/ui-devtools": "https://pkg.pr.new/Effect-TS/ui/@effect/ui-devtools@d795fa2",
+    "@effect/ui-kit": "https://pkg.pr.new/Effect-TS/ui/@effect/ui-kit@d795fa2",
+    "@typeonce/effect-machine": "0.47.1",
+    "@types/node": "^26.6.11",
+    "@types/pngjs": "^6.0.5",
+    "effect": "4.1.7",
+    "typescript": "6.0.2",
+    "vite": "8.4.0",
+    "vitest": "5.1.2"
+  },
+  "peerDependencies": {
+    "@effect/ui": "*",
+    "@effect/ui-devtools": "*",
+    "@typeonce/effect-machine": ">=0.47.0",
+    "effect": "^4.1.4",
+    "vite": ">=7"
+  },
+  "peerDependenciesMeta": {
+    "@typeonce/effect-machine": {
+      "optional": true
+    },
+    "@effect/ui-devtools": {
+      "optional": true
+    }
+  }
+}

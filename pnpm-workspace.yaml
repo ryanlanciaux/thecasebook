@@ -1,0 +1,8 @@
+packages:
+  - packages/*
+  - examples/*
+
+# This repo tracks the newest Effect UI snapshot from pkg.pr.new, which is
+# younger than the usual 7 day minimum-release-age rule, so this repo sets
+# minimumReleaseAge to 0.
+minimumReleaseAge: 0
