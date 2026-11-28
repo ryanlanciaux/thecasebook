@@ -48,6 +48,24 @@ describe("docs pages", () => {
     expect(embeds).toBeGreaterThan(3)
   })
 
+  it("embeds a live frame preview and an open-playground button next to each shell", () => {
+    let previews = 0
+    for (const { page, html: text } of html) {
+      const shells = [...text.matchAll(/ src="\/playground\/#\/([^"?]+)/g)].map((m) => m[1]!)
+      const frames = [...text.matchAll(/ src="\/playground\/frame\/([^"]+)\//g)].map((m) => m[1]!)
+      if (shells.length === 0) {
+        expect(frames, page.slug).toEqual([])
+        continue
+      }
+      expect(frames, page.slug).toEqual(shells)
+      expect(text, page.slug).toContain("Open the playground")
+      expect(text, page.slug).toContain('class="box wide"')
+      for (const id of frames) expect(caseIds.has(id), id).toBe(true)
+      previews += frames.length
+    }
+    expect(previews).toBeGreaterThan(3)
+  })
+
   it("keeps the copy plain: no em dashes, no images, no external scripts", () => {
     for (const { page, html: text } of html) {
       expect(text, page.slug).not.toMatch(/[\u2013\u2014]/)

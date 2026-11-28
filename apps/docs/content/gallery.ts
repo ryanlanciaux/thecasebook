@@ -17,7 +17,7 @@ export const gallery: Page = {
     box(
       "Live playground",
       `<p>Open the Controls tab and change a prop, or open the Log tab and press the Dialog's trigger. Everything in the box is the running gallery.</p>` +
-        playground("Dialog/closed", { height: 560, query: "tab=log", device: "320x300" }),
+        playground("Dialog/closed", { height: 560, query: "tab=log", device: "320x300", previewHeight: 320 }),
       "live"
     ),
     box(
