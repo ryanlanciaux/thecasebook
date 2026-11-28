@@ -9,6 +9,7 @@ It runs inside the app's own Vite dev server and uses the app's own copy of Effe
 - `packages/casebook`: the package an app installs.
 - `examples/host-app`: a small Effect UI + Tailwind 4 app with cases, used as the test bed.
 - `scripts`: the checks (`check:isolation`, `check:browser`, `check:shoot`, `check:mcp`) and the Phase 0 spike runner.
+- `apps/docs`: the docs site, a static Vite build with a live playground (see below).
 - `docs`: the plan, the spike write-up and the status.
 
 ## Install into an app
@@ -168,6 +169,18 @@ Example `.mcp.json` in the app's folder:
 ```
 
 It starts the dev server and Chromium on the first call and stops both when the client disconnects. Chromium is `$CHROMIUM`, then `/usr/bin/chromium`, then Playwright's own.
+
+## Docs site
+
+`apps/docs` is the documentation site, published at thecasebook.dev with GitHub Pages. It is plain HTML pages with a CSS-only look, plus the real gallery embedded in an iframe. The playground runs four `@effect/ui-kit` components (Button, Input, Checkbox, Dialog) from `apps/docs/playground`, using thecasebook's own shell and frame entries built as static pages. A static host has no rewrites, so the build writes a frame page for every case.
+
+```sh
+pnpm docs:dev       # dev server on port 5340
+pnpm docs:build     # static site in apps/docs/dist, with CNAME
+pnpm docs:preview   # serves apps/docs/dist like GitHub Pages does
+```
+
+`.github/workflows/pages.yml` builds the site and deploys it on every push to main. In the repository settings, Pages needs its source set to GitHub Actions.
 
 ## Development
 

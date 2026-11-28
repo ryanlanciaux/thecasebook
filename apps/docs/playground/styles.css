@@ -1,0 +1,26 @@
+:root { color-scheme: light; --fg: #222; --muted: #666; --line: #b5bcc7; --blue: #3b5998; --blue-dark: #2d4373; --danger: #a8323e; --surface: #fff; }
+.dark { color-scheme: dark; --fg: #e8e8e8; --muted: #a0a0a0; --line: #4a5160; --blue: #6d84b4; --blue-dark: #556b9b; --danger: #d4616d; --surface: #1f2430; }
+html, body { margin: 0; background: var(--surface); color: var(--fg); font: 13px/1.4 Tahoma, Verdana, sans-serif; }
+.stack { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+.note { margin: 0; font-size: 12px; color: var(--muted); }
+.btn { font: inherit; font-weight: bold; padding: 5px 14px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); cursor: pointer; }
+.btn-primary { background: var(--blue); border-color: var(--blue-dark); color: #fff; }
+.btn-danger { background: var(--danger); border-color: var(--danger); color: #fff; }
+.btn:hover:not([data-disabled]) { filter: brightness(1.08); }
+.btn[data-disabled] { opacity: 0.5; cursor: not-allowed; }
+.btn:focus-visible, .box:focus-visible, .text:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.field { display: flex; flex-direction: column; gap: 4px; }
+.field-label { font-weight: bold; color: var(--blue); }
+.text { font: inherit; width: 240px; padding: 5px 6px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); }
+.text[data-disabled] { opacity: 0.6; background: rgba(128, 128, 128, 0.15); }
+.check-row { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
+.box { width: 18px; height: 18px; padding: 0; display: inline-grid; place-items: center; border: 1px solid var(--line); background: var(--surface); color: #fff; cursor: pointer; }
+.box[data-checked] { background: var(--blue); border-color: var(--blue-dark); }
+.box[data-disabled] { opacity: 0.5; cursor: not-allowed; }
+.tick { font-size: 12px; line-height: 1; }
+.tick[data-unchecked] { visibility: hidden; }
+.backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.35); }
+.viewport { position: fixed; inset: 0; display: grid; place-items: center; padding: 16px; }
+.popup { max-width: 320px; background: var(--surface); border: 1px solid var(--blue-dark); box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3); padding: 14px; display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.popup-title { margin: 0; font-size: 13px; color: var(--blue); }
+.popup-text { margin: 0; }

@@ -15,7 +15,10 @@
     "check:devtools": "node scripts/check-devtools.mjs",
     "check:cli": "node scripts/check-cli.mjs",
     "build": "pnpm -C packages/casebook build",
-    "check:pack": "node scripts/check-pack.mjs"
+    "check:pack": "node scripts/check-pack.mjs",
+    "docs:dev": "pnpm -C apps/docs dev",
+    "docs:build": "pnpm -C apps/docs build",
+    "docs:preview": "pnpm -C apps/docs preview"
   },
   "devDependencies": {
     "@modelcontextprotocol/sdk": "1.32.2",

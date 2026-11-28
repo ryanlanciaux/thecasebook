@@ -1,0 +1,83 @@
+/* A plain CSS imitation of a mid 2000s college directory site. No images. */
+* { box-sizing: border-box; }
+html { background: #fff; }
+body { margin: 0; font: 11px/1.5 Tahoma, Verdana, Arial, sans-serif; color: #333; background: #fff; }
+a { color: #3b5998; text-decoration: none; }
+a:hover { text-decoration: underline; }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 10px; }
+
+#header { background: #3b5998; border-bottom: 1px solid #29447e; }
+#header .wrap { display: flex; align-items: center; justify-content: space-between; min-height: 40px; flex-wrap: wrap; gap: 4px 16px; }
+#wordmark { color: #fff; font: bold 21px Tahoma, Verdana, sans-serif; letter-spacing: 0; padding: 6px 0; }
+#wordmark:hover { text-decoration: none; }
+#topnav { display: flex; flex-wrap: wrap; gap: 0 14px; }
+#topnav a { color: #fff; font-size: 11px; padding: 2px 0; }
+#topnav a.here { font-weight: bold; text-decoration: underline; }
+
+#page { display: flex; gap: 14px; padding-top: 14px; padding-bottom: 14px; align-items: flex-start; }
+#left { width: 160px; flex: none; }
+#main { flex: 1; min-width: 0; }
+
+#search { background: #f7f7f7; border: 1px solid #ccc; padding: 6px; margin-bottom: 10px; }
+#search label { display: block; color: #3b5998; font-weight: bold; margin-bottom: 3px; }
+#search input { width: 100%; font: 11px Tahoma, Verdana, sans-serif; border: 1px solid #bdc7d8; padding: 2px 3px; margin-bottom: 4px; }
+#search button { font: bold 11px Tahoma, Verdana, sans-serif; background: #5b74a8; color: #fff; border: 1px solid #29447e; padding: 1px 8px; cursor: pointer; }
+#results { background: #fffbe0; border: 1px solid #e2c822; margin-bottom: 10px; }
+#results h3 { margin: 0; padding: 3px 6px; background: #fff9d7; font-size: 11px; color: #333; border-bottom: 1px solid #e2c822; }
+#results ul { margin: 0; padding: 4px 6px; list-style: none; }
+
+.side-box { border: 1px solid #ccc; margin-bottom: 10px; background: #fff; }
+.side-box h3 { margin: 0; padding: 3px 6px; background: #d8dfea; color: #3b5998; font-size: 11px; border-bottom: 1px solid #ccc; }
+.side-box ul { list-style: none; margin: 0; padding: 4px 0; }
+.side-box li a { display: block; padding: 2px 8px; }
+.side-box li.here a { font-weight: bold; background: #eceff5; color: #3b5998; }
+.side-box li a:hover { background: #eceff5; text-decoration: none; }
+
+/* The profile is a grid: the picture column on the left, the boxes on the right, and a box with a playground spans both columns. */
+.profile { display: grid; grid-template-columns: 150px minmax(0, 1fr); column-gap: 14px; align-items: start; }
+.content { display: contents; }
+.picture { grid-column: 1; grid-row: 1 / span 3; width: 150px; }
+.content > * { grid-column: 2; }
+.content > .box.wide, .content > .box.wide ~ .box { grid-column: 1 / -1; }
+.photo { width: 150px; height: 120px; border: 1px solid #999; background: #eceff5; color: #3b5998; font: bold 26px "Courier New", monospace; display: grid; place-items: center; margin-bottom: 6px; }
+.side-links { list-style: none; margin: 0 0 10px; padding: 0; }
+.side-links li { padding: 1px 0; }
+.on-page h4 { margin: 8px 0 3px; font-size: 11px; color: #333; border-bottom: 1px solid #ccc; }
+.content h1 { margin: 0 0 2px; font: bold 14px Tahoma, Verdana, sans-serif; color: #fff; background: #3b5998; padding: 4px 8px; }
+.summary { margin: 0 0 10px; padding: 5px 8px; background: #f7f7f7; border: 1px solid #ccc; border-top: 0; color: #555; }
+
+.box { border: 1px solid #ccc; margin-bottom: 12px; background: #fff; }
+.box h3 { margin: 0; padding: 3px 8px; background: #d8dfea; color: #3b5998; font-size: 11px; border-bottom: 1px solid #ccc; }
+.box-body { padding: 8px 10px; }
+.box-body > :first-child { margin-top: 0; }
+.box-body > :last-child { margin-bottom: 0; }
+p { margin: 0 0 8px; }
+ul, ol { margin: 0 0 8px; padding-left: 20px; }
+li { margin-bottom: 3px; }
+code { font: 11px "Courier New", Courier, monospace; background: #f1f2f6; padding: 0 2px; border: 1px solid #e3e5ec; }
+pre { margin: 6px 0 10px; padding: 8px; background: #f7f7f7; border: 1px solid #ccc; overflow-x: auto; font: 11px/1.45 "Courier New", Courier, monospace; color: #222; }
+
+table.info { border-collapse: collapse; width: 100%; }
+table.info th { text-align: right; width: 24%; min-width: 90px; vertical-align: top; padding: 2px 8px 2px 0; color: #777; font-weight: normal; }
+table.info td { padding: 2px 0; }
+table.grid { border-collapse: collapse; width: 100%; margin-bottom: 8px; }
+table.grid th { background: #eceff5; color: #3b5998; text-align: left; padding: 3px 6px; border: 1px solid #ccc; }
+table.grid td { padding: 3px 6px; border: 1px solid #ddd; vertical-align: top; }
+
+iframe.playground { display: block; width: 100%; border: 1px solid #3b5998; background: #fff; }
+.caption { margin: 4px 0 0; color: #777; }
+
+#footer { padding: 10px; border-top: 1px solid #ccc; text-align: center; color: #777; }
+#footer p { margin: 4px 0 0; }
+
+@media (max-width: 760px) {
+  #page { flex-direction: column; }
+  #left { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; }
+  #left #search, #left #results { grid-column: 1 / -1; }
+  .profile { display: block; }
+  .content { display: block; }
+  .picture { width: 100%; display: flex; flex-wrap: wrap; gap: 0 14px; align-items: flex-start; margin-bottom: 10px; }
+  .photo { width: 80px; height: 60px; font-size: 16px; }
+  .on-page { flex: 1; min-width: 120px; }
+  table.info th { width: 34%; }
+}

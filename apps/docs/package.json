@@ -1,0 +1,24 @@
+{
+  "name": "thecasebook-docs",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host --port 5340 --strictPort",
+    "build": "vite build",
+    "preview": "node scripts/serve.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@effect/ui": "https://pkg.pr.new/Effect-TS/ui/@effect/ui@d795fa2",
+    "@effect/ui-kit": "https://pkg.pr.new/Effect-TS/ui/@effect/ui-kit@d795fa2",
+    "effect": "4.1.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "thecasebook": "workspace:*",
+    "typescript": "6.0.2",
+    "vite": "8.4.0",
+    "vitest": "5.1.2"
+  }
+}
