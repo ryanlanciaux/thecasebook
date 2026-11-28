@@ -1,4 +1,4 @@
-// Checks the casebook CLI in the example app: list, render (with --json,
+// Checks thecasebook's CLI in the example app: list, render (with --json,
 // --at and --send), the exit codes for bad input, and dev.
 //
 // Run: pnpm check:cli
@@ -16,8 +16,8 @@ const check = (ok, what) => {
   if (!ok) failures.push(what)
 }
 
-const cli = (...args) => spawnSync("node_modules/.bin/casebook", args, { cwd: hostApp, encoding: "utf8" })
-const dir = mkdtempSync(join(tmpdir(), "casebook-cli-"))
+const cli = (...args) => spawnSync("node_modules/.bin/thecasebook", args, { cwd: hostApp, encoding: "utf8" })
+const dir = mkdtempSync(join(tmpdir(), "thecasebook-cli-"))
 try {
   const list = cli("list", "--json")
   const cases = JSON.parse(list.stdout)
@@ -46,12 +46,12 @@ try {
   check(cli("frobnicate").status === 1, "an unknown command exits 1")
 
   // dev runs until SIGINT and serves the gallery.
-  const dev = spawn("node_modules/.bin/casebook", ["dev", "--port", "5317"], { cwd: hostApp, stdio: ["ignore", "pipe", "pipe"] })
+  const dev = spawn("node_modules/.bin/thecasebook", ["dev", "--port", "5317"], { cwd: hostApp, stdio: ["ignore", "pipe", "pipe"] })
   let output = ""
   dev.stdout.on("data", (d) => (output += d))
-  for (let i = 0; i < 80 && !output.includes("Casebook:"); i++) await sleep(100)
-  const shell = await fetch("http://127.0.0.1:5317/__casebook/").then((r) => r.text(), () => "")
-  check(shell.includes("casebook/shell-entry"), "dev serves the gallery")
+  for (let i = 0; i < 80 && !output.includes("thecasebook:"); i++) await sleep(100)
+  const shell = await fetch("http://127.0.0.1:5317/__thecasebook/").then((r) => r.text(), () => "")
+  check(shell.includes("thecasebook/shell-entry"), "dev serves the gallery")
   dev.kill("SIGINT")
   for (let i = 0; i < 50 && dev.exitCode === null; i++) await sleep(100)
   check(dev.exitCode === 0, `dev exits on SIGINT (exit ${dev.exitCode})`)

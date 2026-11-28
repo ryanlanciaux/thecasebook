@@ -132,24 +132,24 @@ export const ShellMessage = UiSchema.TaggedEnum({
 })
 export type ShellMessage = typeof ShellMessage.Type
 
-export const SearchInput = Html.ref("CasebookSearch", "input")
+export const SearchInput = Html.ref("ThecasebookSearch", "input")
 
 /** Sends a message to the stage's frame. */
-export const PostToFrame = Command.make("casebook/PostToFrame", { args: { message: ToFrame } }, ({ message }) =>
+export const PostToFrame = Command.make("thecasebook/PostToFrame", { args: { message: ToFrame } }, ({ message }) =>
   Effect.sync(() => {
     const frame = document.querySelector<HTMLIFrameElement>("iframe.cb-frame")
     frame?.contentWindow?.postMessage(wrap(message), location.origin)
   }))
 
 /** Writes the view to the URL hash without adding a history entry. */
-export const WriteHash = Command.make("casebook/WriteHash", { args: { hash: Schema.String } }, ({ hash }) =>
+export const WriteHash = Command.make("thecasebook/WriteHash", { args: { hash: Schema.String } }, ({ hash }) =>
   Effect.sync(() => {
     if (location.hash !== hash) history.replaceState(history.state, "", hash)
   }))
 
 /** Copies text to the clipboard. */
 export const CopyText = Command.make(
-  "casebook/CopyText",
+  "thecasebook/CopyText",
   { args: { text: Schema.String, what: Schema.String } },
   ({ text, what }) =>
     Effect.promise(() =>
@@ -163,7 +163,7 @@ export const CopyText = Command.make(
 export const FocusSearch = HtmlCommand.focus(SearchInput, () => ShellMessage.ClickedCloseSnippet())
 
 /** Messages from frames on this origin, checked with `FromFrame`. */
-export const frameMessages = Subscription.make("casebook/frameMessages", "window", () =>
+export const frameMessages = Subscription.make("thecasebook/frameMessages", "window", () =>
   Stream.callback<ShellMessage>(Effect.fnUntraced(function*(queue) {
     const listener = (event: MessageEvent) => {
       if (event.origin !== location.origin) return
@@ -177,7 +177,7 @@ export const frameMessages = Subscription.make("casebook/frameMessages", "window
   })))
 
 /** The hash as the user changes it, by hand or with Back. */
-export const hashChanges = Subscription.make("casebook/hashChanges", "window", () =>
+export const hashChanges = Subscription.make("thecasebook/hashChanges", "window", () =>
   Stream.callback<ShellMessage>(Effect.fnUntraced(function*(queue) {
     const listener = () => Queue.offerUnsafe(queue, ShellMessage.ChangedHash({ hash: location.hash }))
     yield* Effect.acquireRelease(

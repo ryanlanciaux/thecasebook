@@ -6,13 +6,13 @@ Written Fri Nov 27, 2026 (ET). Scoping only. Nothing has been built yet, and no 
 
 Name ideas:
 
-1. **Casebook.** Effect UI's own unit for "one state of a component" is now called a `Case`. A casebook is a collection of cases. It reads well as a CLI (`casebook dev`, `casebook shoot`).
+1. **thecasebook.** Effect UI's own unit for "one state of a component" is now called a `Case`. A thecasebook is a collection of cases. It reads well as a CLI (`thecasebook dev`, `thecasebook shoot`).
 2. **Effect Stage.** Plain and descriptive. Weaker as a package name.
 3. **Lightbox.** A place where you look at one thing under good light. It is already a common UI term, so it is harder to search for.
 
-Recommendation: Casebook.
+Recommendation: thecasebook.
 
-Pitch: Casebook is a component gallery for Effect UI apps. It lists every case an app defines, renders each one live in a real browser frame at a real device size, in light or dark, and shows what Storybook can't: the component's Model, its message log with step and replay, and, for components driven by effect-machine, the state chart with the current state lit up. The same cases run in tests, so the gallery stays current on its own. A CLI and an MCP server let coding agents render any case at any size and theme and get a screenshot back, and the same command runs visual regression in CI.
+Pitch: thecasebook is a component gallery for Effect UI apps. It lists every case an app defines, renders each one live in a real browser frame at a real device size, in light or dark, and shows what Storybook can't: the component's Model, its message log with step and replay, and, for components driven by effect-machine, the state chart with the current state lit up. The same cases run in tests, so the gallery stays current on its own. A CLI and an MCP server let coding agents render any case at any size and theme and get a screenshot back, and the same command runs visual regression in CI.
 
 ## 2. Is this new ground?
 
@@ -36,7 +36,7 @@ Why a separate project:
 - It depends on fast-moving snapshot APIs. Keeping it out of a product repo means a breaking upstream change can't break that product's build.
 - It needs its own example app and its own tests, which don't belong in a product repo.
 
-Design rule that follows from the upstream work: build on `Case`, `BrowserCase`, `Controllables` and the devtools MCP. Don't invent a parallel entry format. Casebook adds the shell, frames, panels, screenshots and agent tools around them. If upstream grows its workbench, Casebook should lose as little as possible.
+Design rule that follows from the upstream work: build on `Case`, `BrowserCase`, `Controllables` and the devtools MCP. Don't invent a parallel entry format. thecasebook adds the shell, frames, panels, screenshots and agent tools around them. If upstream grows its workbench, thecasebook should lose as little as possible.
 
 ## 3. What Story, Scene and the rest really do
 
@@ -51,7 +51,7 @@ Read from an Effect UI snapshot at 87a704b (before `Case`) and from upstream mai
 - **Live from a Model (main only):** `Case` plus `BrowserCase.mount` start the root from `model`, send `messages`, and provide `layer`. The starting Model applies to the root instance only (`caseRun.session` checks `inst.parent === undefined`).
 - **Stubbing in a real mount:** Commands and queries are stubbed with Layers (`SaveTodo.toLayer(() => Effect.never)`, `Notes.layerMemory([...])`) passed as the case's `layer`. Shared state (`SessionProvider`, `OverlayProvider`) needs the owner component mounted above the reader. Without it, a required read fails at mount. Slots need a parent that passes content. So pages need a wrapper component, the Effect UI version of native-surface's `wrapper.tsx`.
 
-Consequence: Casebook renders with `BrowserCase.mount` (live) and `Controllables.pause` (frozen or stepped). Story and Scene stay test tools. Cases are the bridge between tests and the gallery.
+Consequence: thecasebook renders with `BrowserCase.mount` (live) and `Controllables.pause` (frozen or stepped). Story and Scene stay test tools. Cases are the bridge between tests and the gallery.
 
 ## 4. How existing tests relate to cases
 
@@ -70,7 +70,7 @@ A theme adapter only has to toggle `.dark` on the frame's `<html>` when the host
 
 From the native-surface playground (device frames, shoot, a design plane, and related tools). An agent command that switches what's on screen is the same idea from the agent side.
 
-| Concept | What it is there | In Casebook |
+| Concept | What it is there | In thecasebook |
 | --- | --- | --- |
 | Device frames | True logical sizes (iPhone 16 Pro 402x874, Pro Max, 16/15, SE, Pixel 8, Square), safe-area insets, display radius, OS chrome, scaled only with a CSS transform | Carry over. The frame is an iframe sized to the device, so Tailwind breakpoints and media queries fire for real. Add desktop sizes (1440, 1280) and tablet. Safe-area insets become CSS variables. OS chrome is cosmetic |
 | Light/dark | Toggle, readable by stories, picks a story's dark chip | Carry over. Adapter toggles `.dark` (configurable) in the frame |
@@ -79,7 +79,7 @@ From the native-surface playground (device frames, shoot, a design plane, and re
 | Event log | Function args wrapped so calls land in a log | Adapt. Effect UI already logs everything: show the `MessageLog` for the frame, with emitted events and Commands |
 | Usage / Source / Console drawer | Read-only source via `?raw` glob | Carry over, later |
 | URL-addressable state | `#/story/<group>--<story>` | Carry over and extend: case, theme, device and log position in the URL |
-| CLI in host app + discovery | `npx native-surface playground`, `--stories`, config file, falls back to `.storybook/main` globs | Carry over as `casebook dev` plus a Vite plugin. Default glob `src/**/*.cases.ts` (same as upstream) |
+| CLI in host app + discovery | `npx native-surface playground`, `--stories`, config file, falls back to `.storybook/main` globs | Carry over as `thecasebook dev` plus a Vite plugin. Default glob `src/**/*.cases.ts` (same as upstream) |
 | `shoot` | Headless Chromium, every story, fixed viewport, dpr 1, `report.json`, `--diff`, `--update`, `--tolerance` | Carry over almost as is. DOM rendering needs fonts loaded and animations disabled for stable shots |
 | Import audit "not bridged yet" | Unresolvable native imports become a Proxy that throws on use, shown as an amber boundary | RN-specific. The Effect version is a "needs a stub" boundary that names the missing service, which Effect reports at mount |
 | Design plane | `/plane`: pan/zoom canvas of mocked routes, `wrapper.tsx` fakes providers, shift-click a `testID` to jump | Carry over later. A pan/zoom board of many cases or routes side by side. The wrapper idea is needed in the MVP for providers |
@@ -93,22 +93,22 @@ RN-specific and not carried: Yoga and Skia canvas rendering, the custom React re
 
 ### Packages (one pnpm monorepo)
 
-- **`casebook`** (library apps import, small):
+- **`thecasebook`** (library apps import, small):
   - Re-exports `Case.make`. No new entry format.
-  - `Casebook.meta(cases, { title?, group?, machine?, wrap?, frames?, themes? })`: optional metadata attached to a `Case.make` record. `machine` is the effect-machine definition behind the Model. `wrap` names a wrapper.
-  - `Casebook.wrapper(...)`: defines a wrapper component that mounts providers (fake session, overlay owner) around the case. This is the Effect UI version of `wrapper.tsx`.
-  - `Casebook.machineCases(component, kit, options)` (later): one case per reachable machine state.
-- **`@casebook/vite`**: Vite plugin for the consumer app. Serves the shell at `/__casebook/` and the frame page at `/__casebook/frame/<Component>/<key>`. Globs case modules with `import.meta.glob`, imports `setup` modules (the app's CSS), adds HMR. Reuses the consumer's Vite config, Tailwind and aliases, because it runs inside the consumer's dev server. Coexists with `DevToolsVite.plugin`.
-- **`@casebook/shell`**: the gallery UI, written in Effect UI itself, styled with Tailwind, shipped prebuilt. Sidebar with search and keyboard nav, case chips, frame stage, panels.
-- **`@casebook/cli`**: `casebook dev` (starts the consumer's Vite with the plugin if it isn't configured), `casebook list`, `casebook render`, `casebook shoot`, `casebook mcp`.
+  - `Thecasebook.meta(cases, { title?, group?, machine?, wrap?, frames?, themes? })`: optional metadata attached to a `Case.make` record. `machine` is the effect-machine definition behind the Model. `wrap` names a wrapper.
+  - `Thecasebook.wrapper(...)`: defines a wrapper component that mounts providers (fake session, overlay owner) around the case. This is the Effect UI version of `wrapper.tsx`.
+  - `Thecasebook.machineCases(component, kit, options)` (later): one case per reachable machine state.
+- **`@thecasebook/vite`**: Vite plugin for the consumer app. Serves the shell at `/__thecasebook/` and the frame page at `/__thecasebook/frame/<Component>/<key>`. Globs case modules with `import.meta.glob`, imports `setup` modules (the app's CSS), adds HMR. Reuses the consumer's Vite config, Tailwind and aliases, because it runs inside the consumer's dev server. Coexists with `DevToolsVite.plugin`.
+- **`@thecasebook/shell`**: the gallery UI, written in Effect UI itself, styled with Tailwind, shipped prebuilt. Sidebar with search and keyboard nav, case chips, frame stage, panels.
+- **`@thecasebook/cli`**: `thecasebook dev` (starts the consumer's Vite with the plugin if it isn't configured), `thecasebook list`, `thecasebook render`, `thecasebook shoot`, `thecasebook mcp`.
 - **`examples/basic`**: a small Effect UI app with a counter, a ui-kit Select, a form, and one effect-machine page with a fake session provider. This is the test bed and the docs.
 
 ### How a case is mounted
 
-- The shell never mounts app code itself. It renders an `<iframe src="/__casebook/frame/<name>?theme=dark&w=402&h=874">`. The frame page imports setup CSS and the case modules, finds the case and mounts it.
+- The shell never mounts app code itself. It renders an `<iframe src="/__thecasebook/frame/<name>?theme=dark&w=402&h=874">`. The frame page imports setup CSS and the case modules, finds the case and mounts it.
 - **Live mode** (default): `BrowserCase.mount(case, container)` inside the wrapper if one is set, under a Layer that provides a `MessageLog.memory` and a `Controllables` registry owned by the frame. Clicks and typing work for real. Commands hit the case's stub Layers.
 - **Frozen mode**: `Controllable.pause(state)` paints an inert copy at a chosen state. Used for log stepping and for "show this exact Model" when the state belongs to a nested instance.
-- The frame posts a ready signal (`data-casebook-ready`, like upstream's `data-workbench-ready`) after the DOM commit and after fonts load. Screenshots wait on it.
+- The frame posts a ready signal (`data-thecasebook-ready`, like upstream's `data-workbench-ready`) after the DOM commit and after fonts load. Screenshots wait on it.
 - The frame talks to the shell over `postMessage`: log entries (Wire frames), current Model per instance, ready and errors. The shell sends: set theme, step to entry, resume, dispatch message.
 
 ### Panels
@@ -121,30 +121,30 @@ RN-specific and not carried: Yoga and Skia canvas rendering, the custom React re
 
 ### URL
 
-`/__casebook/#/SearchPanel/loading?theme=dark&device=iphone-16-pro&at=12`
+`/__thecasebook/#/SearchPanel/loading?theme=dark&device=iphone-16-pro&at=12`
 
 Every view is a link. The frame URL on its own is what `render` and `shoot` load.
 
 ### Running against a consumer app
 
-Add `@casebook/vite` to the app's `vite.config.ts` (dev only), or run `casebook dev` in the app folder, which adds the plugin for that run without editing config. The app keeps its own `@effect/ui` snapshot. Casebook declares `@effect/ui` and `@effect/ui-devtools` as peer dependencies and checks at startup that the app's snapshot has `Case` and `BrowserCase`. If not, it says which snapshot it needs.
+Add `@thecasebook/vite` to the app's `vite.config.ts` (dev only), or run `thecasebook dev` in the app folder, which adds the plugin for that run without editing config. The app keeps its own `@effect/ui` snapshot. thecasebook declares `@effect/ui` and `@effect/ui-devtools` as peer dependencies and checks at startup that the app's snapshot has `Case` and `BrowserCase`. If not, it says which snapshot it needs.
 
 ## 7. Visual regression and agents
 
-- **`casebook shoot`**: launches headless Chromium with Playwright, loads every case x theme x device frame URL, waits for ready, captures PNGs to `.casebook/shots/<case>--<theme>--<device>.png` and writes `report.json` with status per shot (ok, error, timeout, problems). `--diff <dir>` compares with pixelmatch and exits 1 on any change over `--tolerance`. `--update` writes the baseline. `--only <glob>` limits the run. Pinned dpr 1, animations and caret off, fonts awaited.
-- **`casebook render <case> [--theme dark] [--device iphone-16-pro] [--at <entry>] [--out file.png] [--json]`**: one shot plus a JSON report with the Model, the log tail and any problems. This is the command an agent runs after editing a component.
-- **`casebook mcp`**: an MCP server over stdio or HTTP with `list_cases`, `render_case` (returns the PNG and the JSON report), `get_case_state`, `send_messages` (mount a case, send messages, render the result), and `diff_case` (against the baseline). For deeper inspection of a running frame, agents can also use the upstream devtools MCP (`get_state`, `dispatch`, `show_entry`), since every frame is a normal `BrowserHost` mount.
-- **Agent loop:** an agent edits `Button.ts`, runs `casebook render Button/disabled --device iphone-se --theme dark`, looks at the PNG, fixes, and re-runs. CI runs `casebook shoot --diff`.
+- **`thecasebook shoot`**: launches headless Chromium with Playwright, loads every case x theme x device frame URL, waits for ready, captures PNGs to `.thecasebook/shots/<case>--<theme>--<device>.png` and writes `report.json` with status per shot (ok, error, timeout, problems). `--diff <dir>` compares with pixelmatch and exits 1 on any change over `--tolerance`. `--update` writes the baseline. `--only <glob>` limits the run. Pinned dpr 1, animations and caret off, fonts awaited.
+- **`thecasebook render <case> [--theme dark] [--device iphone-16-pro] [--at <entry>] [--out file.png] [--json]`**: one shot plus a JSON report with the Model, the log tail and any problems. This is the command an agent runs after editing a component.
+- **`thecasebook mcp`**: an MCP server over stdio or HTTP with `list_cases`, `render_case` (returns the PNG and the JSON report), `get_case_state`, `send_messages` (mount a case, send messages, render the result), and `diff_case` (against the baseline). For deeper inspection of a running frame, agents can also use the upstream devtools MCP (`get_state`, `dispatch`, `show_entry`), since every frame is a normal `BrowserHost` mount.
+- **Agent loop:** an agent edits `Button.ts`, runs `thecasebook render Button/disabled --device iphone-se --theme dark`, looks at the PNG, fixes, and re-runs. CI runs `thecasebook shoot --diff`.
 
 ## 8. Milestones
 
 ### MVP (about 4 to 5 days of agent work)
 
 1. **Day 1, scaffold and spike.** New repo. pnpm workspace, Vite 7, effect 4.1.4, `@effect/ui`, `ui-kit` and `ui-devtools` pinned to one recent snapshot. `examples/basic` with four components, one of them machine-driven with a provider. Spike the two unknowns: a wrapper with shared-state owners around a case, and starting a nested component from a Model inside a wrapper.
-2. **Day 2, plugin and frame.** `@casebook/vite`, case discovery, frame page, live mount, ready signal, theme adapter, device sizes, URL state.
+2. **Day 2, plugin and frame.** `@thecasebook/vite`, case discovery, frame page, live mount, ready signal, theme adapter, device sizes, URL state.
 3. **Day 3, shell.** Sidebar, search, chips, frame stage with zoom, Environment panel, Problems panel, Model panel.
 4. **Day 4, log and machine.** Message log with step (pause), Resume, Replay, Check replay, Save as case. Read-only machine panel.
-5. **Day 5, CLI and agents.** `list`, `render`, `shoot` with `--diff` and `--update`, and `casebook mcp` with `list_cases` and `render_case`. README.
+5. **Day 5, CLI and agents.** `list`, `render`, `shoot` with `--diff` and `--update`, and `thecasebook mcp` with `list_cases` and `render_case`. README.
 
 Done when: the example app shows every case in light and dark at three sizes, `shoot --diff` is green twice in a row and red after a deliberate style change, and an agent can call `render_case` and get a PNG.
 
@@ -160,11 +160,11 @@ Done when: the example app shows every case in light and dark at three sizes, `s
 
 ## 9. Risks and unknowns
 
-- **API churn.** Effect UI is snapshot-only and marked experimental. `Case`, `BrowserCase` and the workbench are one day old. Casebook pins one snapshot and has a CI job against upstream main to catch breaks early. Keeping Casebook thin over public APIs limits the damage.
-- **Upstream overlap.** Effect-TS may grow its workbench into a fuller gallery. Casebook's own value is frames, themes, panels, screenshots and the agent tools. If upstream adds those, Casebook should shrink or turn into upstream pull requests.
-- **Nested starting Model.** `Case.model` only applies to the root. A page inside a provider wrapper is not the root, so it can't start from a Model live. Options: frozen paint with `Controllables.pause` (works today), a Casebook-owned wrapper that is the page itself with owners injected another way, or an upstream change so a case can set models by path or declare shared owner values. The Day 1 spike decides.
+- **API churn.** Effect UI is snapshot-only and marked experimental. `Case`, `BrowserCase` and the workbench are one day old. thecasebook pins one snapshot and has a CI job against upstream main to catch breaks early. Keeping thecasebook thin over public APIs limits the damage.
+- **Upstream overlap.** Effect-TS may grow its workbench into a fuller gallery. thecasebook's own value is frames, themes, panels, screenshots and the agent tools. If upstream adds those, thecasebook should shrink or turn into upstream pull requests.
+- **Nested starting Model.** `Case.model` only applies to the root. A page inside a provider wrapper is not the root, so it can't start from a Model live. Options: frozen paint with `Controllables.pause` (works today), a thecasebook-owned wrapper that is the page itself with owners injected another way, or an upstream change so a case can set models by path or declare shared owner values. The Day 1 spike decides.
 - **Screenshot stability.** Fonts, animations, view transitions and chessground canvases can make shots flaky. Mitigation: ready signal after fonts, reduced motion, a per-case `settle` hook, tolerance.
-- **Two plugins in one Vite server.** Casebook and `DevToolsVite` both add middleware and HMR hooks. Needs a check that they coexist.
+- **Two plugins in one Vite server.** thecasebook and `DevToolsVite` both add middleware and HMR hooks. Needs a check that they coexist.
 
 ## 10. Design decisions
 

@@ -1,8 +1,8 @@
 import { Case } from "@effect/ui/testing"
-import { Casebook } from "casebook"
+import { Thecasebook } from "thecasebook"
 import { ThemeSelect } from "./ThemeSelect.ts"
 
-export const ThemeSelectCases = Casebook.meta(
+export const ThemeSelectCases = Thecasebook.meta(
   Case.make(ThemeSelect, {
     closed: { props: { label: "Theme", disabled: false } },
     open: { props: { label: "Theme", disabled: false }, model: { open: true, value: "dark" } },

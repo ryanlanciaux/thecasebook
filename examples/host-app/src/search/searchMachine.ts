@@ -12,7 +12,7 @@ const Root = Machine.state({
 })
 
 // The events share their tags with SearchPanel's messages, so the panel can
-// hand a message to the machine as it is, and Casebook's Machine tab can send
+// hand a message to the machine as it is, and thecasebook's Machine tab can send
 // one from a transition.
 export const SearchEvent = Machine.events({
   UpdatedQuery: { draft: Schema.String },

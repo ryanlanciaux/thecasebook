@@ -1,5 +1,5 @@
 {
-  "name": "casebook",
+  "name": "thecasebook",
   "license": "MIT",
   "version": "0.0.0",
   "private": true,
@@ -15,7 +15,7 @@
     "./package.json": "./package.json"
   },
   "bin": {
-    "casebook": "./src/cli/bin.ts"
+    "thecasebook": "./src/cli/bin.ts"
   },
   "files": [
     "dist",
@@ -48,7 +48,7 @@
       "./package.json": "./package.json"
     },
     "bin": {
-      "casebook": "./dist/cli/bin.js"
+      "thecasebook": "./dist/cli/bin.js"
     }
   },
   "scripts": {

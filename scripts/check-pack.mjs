@@ -1,8 +1,8 @@
-// Checks the package as it would ship: builds `casebook`, packs it with
+// Checks the package as it would ship: builds `thecasebook`, packs it with
 // `pnpm pack`, and installs the tarball into a temporary copy of the example
 // app. The copy's other dependencies are links to the example app's, so no
-// network is needed. Then it runs the gallery, `casebook list` and
-// `casebook render` from the packed build and checks that nothing is loaded
+// network is needed. Then it runs the gallery, `thecasebook list` and
+// `thecasebook render` from the packed build and checks that nothing is loaded
 // from the workspace's TypeScript source.
 //
 // Run: pnpm check:pack
@@ -22,7 +22,7 @@ const check = (ok, what) => {
 }
 
 const pkgDir = join(repo, "packages/casebook")
-const dir = mkdtempSync(join(tmpdir(), "casebook-pack-"))
+const dir = mkdtempSync(join(tmpdir(), "thecasebook-pack-"))
 let vite
 const browser = await launch()
 try {
@@ -36,8 +36,8 @@ try {
   const targets = Object.values(manifest.exports).flatMap((e) => (typeof e === "string" ? [e] : Object.values(e)))
   check(targets.every((t) => !t.endsWith(".ts") || t.endsWith(".d.ts")), "packed exports point at compiled files")
   check(targets.every((t) => existsSync(join(pkg, t))), "every packed export exists")
-  check(manifest.bin.casebook === "./dist/cli/bin.js", "packed bin is dist/cli/bin.js")
-  check(readFileSync(join(pkg, manifest.bin.casebook), "utf8").startsWith("#!/usr/bin/env node"), "the bin keeps its shebang")
+  check(manifest.bin.thecasebook === "./dist/cli/bin.js", "packed bin is dist/cli/bin.js")
+  check(readFileSync(join(pkg, manifest.bin.thecasebook), "utf8").startsWith("#!/usr/bin/env node"), "the bin keeps its shebang")
   const compiled = readFileSync(join(pkg, "dist/frame/frame.js"), "utf8")
   check(!/from "\.{1,2}\/[^"]+\.ts"/.test(compiled), "compiled modules import .js, not .ts")
 
@@ -46,18 +46,18 @@ try {
   mkdirSync(join(app, "node_modules"), { recursive: true })
   for (const entry of ["index.html", "src", "package.json", "vite.config.ts"]) cpSync(join(hostApp, entry), join(app, entry), { recursive: true })
   for (const entry of readdirSync(join(hostApp, "node_modules"))) {
-    if (entry === "casebook" || entry === ".bin" || entry === ".vite") continue
+    if (entry === "thecasebook" || entry === ".bin" || entry === ".vite") continue
     symlinkSync(join(hostApp, "node_modules", entry), join(app, "node_modules", entry))
   }
-  symlinkSync(pkg, join(app, "node_modules", "casebook"))
+  symlinkSync(pkg, join(app, "node_modules", "thecasebook"))
   // The tarball's own dependencies (playwright, pixelmatch, the MCP SDK) come
   // from the workspace's install of the package.
   symlinkSync(join(pkgDir, "node_modules"), join(pkg, "node_modules"))
-  const bin = join(app, "node_modules/casebook/dist/cli/bin.js")
+  const bin = join(app, "node_modules/thecasebook/dist/cli/bin.js")
 
   // 3. The CLI from the tarball.
   const list = spawnSync("node", [bin, "list", "--json", "--port", "5317"], { cwd: app, encoding: "utf8" })
-  check(list.status === 0 && JSON.parse(list.stdout).length === 22, `casebook list from the tarball (exit ${list.status})`)
+  check(list.status === 0 && JSON.parse(list.stdout).length === 22, `thecasebook list from the tarball (exit ${list.status})`)
   const out = join(dir, "render.png")
   const render = spawnSync("node", [bin, "render", "SearchPanel/results", "--device", "iphone-se", "--theme", "dark", "--out", out, "--json", "--port", "5317"], {
     cwd: app,
@@ -65,8 +65,8 @@ try {
   })
   const report = render.status === 0 ? JSON.parse(render.stdout) : {}
   const png = existsSync(out) ? PNG.sync.read(readFileSync(out)) : { width: 0, height: 0 }
-  check(report.status === "ok" && report.model?.state?.path === "Ready", "casebook render from the tarball reports the Model")
-  check(png.width === 375 && png.height === 667, `casebook render from the tarball writes the PNG (${png.width}x${png.height})`)
+  check(report.status === "ok" && report.model?.state?.path === "Ready", "thecasebook render from the tarball reports the Model")
+  check(png.width === 375 && png.height === 667, `thecasebook render from the tarball writes the PNG (${png.width}x${png.height})`)
 
   // 4. The gallery from the tarball, in the copy's own Vite dev server.
   vite = spawn("node", [join(hostApp, "node_modules/vite/bin/vite.js"), "--port", "5318", "--strictPort", "--host", "127.0.0.1"], {
@@ -86,18 +86,18 @@ try {
   page.on("pageerror", (e) => errors.push(String(e)))
   let frameLoads = 0
   page.on("framenavigated", (f) => {
-    if (f !== page.mainFrame() && f.url().includes("/__casebook/frame/")) frameLoads++
+    if (f !== page.mainFrame() && f.url().includes("/__thecasebook/frame/")) frameLoads++
   })
-  await page.goto("http://127.0.0.1:5318/__casebook/#/AccountPage/confirmSignOut")
+  await page.goto("http://127.0.0.1:5318/__thecasebook/#/AccountPage/confirmSignOut")
   // Wait on the frame document's own ready marker, as check-browser does,
   // not only on the shell's copy of it.
   await page.waitForSelector('iframe.cb-frame[data-ready="true"]', { timeout: 30_000 })
   const frame = page.frameLocator("iframe.cb-frame")
-  await frame.locator("html[data-casebook-ready]").waitFor({ state: "attached", timeout: 30_000 })
+  await frame.locator("html[data-thecasebook-ready]").waitFor({ state: "attached", timeout: 30_000 })
   check((await frame.getByText("Sign out now?").count()) === 1, "the gallery from the tarball mounts a wrapped case from its Model")
   check(frameLoads === 1, `the frame document loads once (${frameLoads})`)
-  const casebookUrls = urls.filter((u) => u.includes("casebook") && !u.includes("/__casebook/") && !u.includes("/@casebook/"))
-  check(casebookUrls.some((u) => u.includes("/dist/")), "the shell and frame load the compiled modules")
+  const thecasebookUrls = urls.filter((u) => u.includes("thecasebook") && !u.includes("/__thecasebook/") && !u.includes("/@thecasebook/"))
+  check(thecasebookUrls.some((u) => u.includes("/dist/")), "the shell and frame load the compiled modules")
   check(!urls.some((u) => u.includes("packages/casebook/src")), "nothing loads from the workspace source")
   check(errors.length === 0, `no page errors${errors.length > 0 ? ": " + errors.join("; ") : ""}`)
   await page.close()

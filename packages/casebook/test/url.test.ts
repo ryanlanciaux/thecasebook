@@ -34,16 +34,16 @@ describe("shell hash", () => {
 
 describe("frame url", () => {
   it("round trips", () => {
-    const url = frameUrl("/__casebook/", "Button/disabled", { theme: "dark", snapshot: true })
-    expect(url).toBe("/__casebook/frame/Button/disabled?theme=dark&snapshot=1")
+    const url = frameUrl("/__thecasebook/", "Button/disabled", { theme: "dark", snapshot: true })
+    expect(url).toBe("/__thecasebook/frame/Button/disabled?theme=dark&snapshot=1")
     const parsed = new URL(url, "http://x")
-    expect(parseFrameUrl("/__casebook/", parsed.pathname, parsed.search)).toEqual({ id: "Button/disabled", theme: "dark", snapshot: true, at: undefined })
-    const paused = new URL(frameUrl("/__casebook/", "SearchPanel/results", { at: 4 }), "http://x")
+    expect(parseFrameUrl("/__thecasebook/", parsed.pathname, parsed.search)).toEqual({ id: "Button/disabled", theme: "dark", snapshot: true, at: undefined })
+    const paused = new URL(frameUrl("/__thecasebook/", "SearchPanel/results", { at: 4 }), "http://x")
     expect(paused.search).toBe("?at=4")
-    expect(parseFrameUrl("/__casebook/", paused.pathname, paused.search).at).toBe(4)
+    expect(parseFrameUrl("/__thecasebook/", paused.pathname, paused.search).at).toBe(4)
   })
 
   it("has no case on the bare frame page", () => {
-    expect(parseFrameUrl("/__casebook/", "/__casebook/frame/", "").id).toBe(undefined)
+    expect(parseFrameUrl("/__thecasebook/", "/__thecasebook/frame/", "").id).toBe(undefined)
   })
 })

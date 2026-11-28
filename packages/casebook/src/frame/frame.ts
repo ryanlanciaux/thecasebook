@@ -1,8 +1,8 @@
 /**
  * The frame page: loads the host's case modules, mounts the case its URL
  * names with the host's own Effect UI, and talks to the shell with
- * `postMessage`. The same page, loaded on its own, is what `casebook render`
- * and `casebook shoot` screenshot.
+ * `postMessage`. The same page, loaded on its own, is what `thecasebook render`
+ * and `thecasebook shoot` screenshot.
  */
 import { MessageLog, type Renderer } from "@effect/ui"
 import { BrowserHost, Html, HtmlHydrate, HtmlServer } from "@effect/ui/html"
@@ -47,7 +47,7 @@ export interface FrameConfig {
   readonly devtools?: (() => Layer.Layer<never>) | undefined
 }
 
-/** What `casebook render` and `shoot` read from the page. */
+/** What `thecasebook render` and `shoot` read from the page. */
 export interface FrameState {
   ready: boolean
   id: string | undefined
@@ -59,7 +59,7 @@ export interface FrameState {
   catalog: Array<CaseInfo>
 }
 
-/** What `casebook render`, `shoot` and the MCP server call on a frame page. */
+/** What `thecasebook render`, `shoot` and the MCP server call on a frame page. */
 export interface FrameControl {
   /**
    * Decodes JSON messages with the case component's message Schema and
@@ -72,8 +72,8 @@ export interface FrameControl {
 
 declare global {
   interface Window {
-    __casebook?: FrameState
-    __casebookControl?: FrameControl
+    __thecasebook?: FrameState
+    __thecasebookControl?: FrameControl
   }
 }
 
@@ -104,7 +104,7 @@ const firstLine = (text: string) => text.split("\n").find((line) => line.trim() 
 
 const nextFrame = () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
 
-// The root Casebook builds around a wrapped case, cached per wrapper and component.
+// The root thecasebook builds around a wrapped case, cached per wrapper and component.
 const wrapperRoots = new WeakMap<Wrapper, Map<unknown, unknown>>()
 const wrapperRoot = (wrapper: Wrapper, entry: Entry) => {
   const component = anyComponent(entry)
@@ -167,9 +167,9 @@ export const runFrame = async (
   modules: Readonly<Record<string, () => Promise<unknown>>>,
   config: FrameConfig
 ): Promise<void> => {
-  const container = document.getElementById("casebook-root")!
+  const container = document.getElementById("thecasebook-root")!
   const url = parseFrameUrl(config.base, location.pathname, location.search)
-  const state: FrameState = (window.__casebook = {
+  const state: FrameState = (window.__thecasebook = {
     ready: false,
     id: url.id,
     theme: url.theme,
@@ -199,7 +199,7 @@ export const runFrame = async (
   applyTheme(url.theme)
   if (url.snapshot) {
     const style = document.createElement("style")
-    style.dataset.casebook = "snapshot"
+    style.dataset.thecasebook = "snapshot"
     style.textContent =
       "*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important;scroll-behavior:auto!important}" +
       // The Effect UI DevTools launcher, which DevToolsVite.plugin adds to every page.
@@ -244,7 +244,7 @@ export const runFrame = async (
     await document.fonts.ready
     await nextFrame()
     await nextFrame()
-    document.documentElement.setAttribute("data-casebook-ready", "")
+    document.documentElement.setAttribute("data-thecasebook-ready", "")
     state.ready = true
     post({ _tag: "Ready", id })
   }
@@ -382,7 +382,7 @@ export const runFrame = async (
 
   // Mounts the case, with props (decoded) and a Model to start from.
   const mount = async (options: { readonly props: unknown; readonly model: unknown }) => {
-    document.documentElement.removeAttribute("data-casebook-ready")
+    document.documentElement.removeAttribute("data-thecasebook-ready")
     state.ready = false
     paused = false
     await unmount()
@@ -712,7 +712,7 @@ export const runFrame = async (
     await nextFrame()
   }
 
-  window.__casebookControl = {
+  window.__thecasebookControl = {
     send: async (messages) => {
       const mounted = current
       if (mounted === undefined) return { sent: 0, error: "Nothing is mounted." }

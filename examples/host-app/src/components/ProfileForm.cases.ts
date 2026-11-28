@@ -1,5 +1,5 @@
 import { Case } from "@effect/ui/testing"
-import { Casebook } from "casebook"
+import { Thecasebook } from "thecasebook"
 import { ProfileForm } from "./ProfileForm.ts"
 
 const ada = {
@@ -12,7 +12,7 @@ const ada = {
   tags: ["math", "engines"]
 } as const
 
-export const ProfileFormCases = Casebook.meta(
+export const ProfileFormCases = Thecasebook.meta(
   Case.make(ProfileForm, {
     filled: { props: ada },
     minimal: {

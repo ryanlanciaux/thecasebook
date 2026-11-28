@@ -1,5 +1,5 @@
 /**
- * The shell page's entry: mounts the gallery into `#casebook`.
+ * The shell page's entry: mounts the gallery into `#thecasebook`.
  */
 import { MessageLog } from "@effect/ui"
 import { BrowserHost } from "@effect/ui/html"
@@ -14,7 +14,7 @@ const unregistered = () => {}
 
 export const runShell = (config: { readonly base: string }): void => {
   const Shell = makeShell(config.base)
-  Layer.launch(BrowserHost.mount(Shell, {}, document.getElementById("casebook")!)).pipe(
+  Layer.launch(BrowserHost.mount(Shell, {}, document.getElementById("thecasebook")!)).pipe(
     Effect.provideService(MessageLog.MessageLog, quiet),
     Effect.provideService(BrowserHost.Controllables, { register: () => unregistered }),
     Effect.runFork

@@ -1,5 +1,5 @@
 /**
- * `casebook shoot`: every case x theme x device, a report.json, and a pixel
+ * `thecasebook shoot`: every case x theme x device, a report.json, and a pixel
  * diff against a baseline folder.
  */
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"

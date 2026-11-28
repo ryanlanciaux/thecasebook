@@ -1,7 +1,7 @@
 node_modules
 dist
 .shots
-.casebook
+.thecasebook
 *.tsbuildinfo
 .impeccable
 .claude

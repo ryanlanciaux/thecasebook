@@ -69,7 +69,7 @@ export const frameUrl = (
   options?: {
     readonly theme?: Theme | undefined
     readonly snapshot?: boolean | undefined
-    /** A log entry to show the case paused at, as `casebook render --at` does. */
+    /** A log entry to show the case paused at, as `thecasebook render --at` does. */
     readonly at?: number | undefined
   }
 ): string => {

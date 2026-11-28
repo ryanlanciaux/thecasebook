@@ -34,7 +34,7 @@ const chartOf = (machine: Machine.Machine.Any): MachineChart => {
 }
 
 /**
- * Builds the descriptor for `Casebook.meta(cases, { machine })`.
+ * Builds the descriptor for `Thecasebook.meta(cases, { machine })`.
  *
  * `snapshot` maps the component's Model to the machine snapshot. By default
  * the Model is the snapshot.
@@ -64,4 +64,4 @@ export const describe = (
   }
 }
 
-export const CasebookMachine = { describe }
+export const ThecasebookMachine = { describe }

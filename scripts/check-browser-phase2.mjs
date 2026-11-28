@@ -25,7 +25,7 @@ export const phase2 = async ({ page, frame, frameReady, openCase, check, shots }
   const pausedState = await frame().locator("[inert] [data-state]").getAttribute("data-state")
   check(pausedState === "Idle", `slider paints the page at the first entry (${pausedState})`)
   check((await page.evaluate(() => location.hash)).includes("at="), "the paused entry is in the URL")
-  const live = await frame().locator("#casebook-root:not([inert])").evaluate((el) => getComputedStyle(el).display)
+  const live = await frame().locator("#thecasebook-root:not([inert])").evaluate((el) => getComputedStyle(el).display)
   check(live === "none", "the live tree is hidden while paused")
   await page.screenshot({ path: shots + "gallery-log-tab.png" })
 

@@ -140,7 +140,7 @@ export const ToFrame = Schema.Union([
 export type ToFrame = typeof ToFrame.Type
 
 /** The envelope every message travels in, so other `postMessage` traffic is ignored. */
-export const envelope = "casebook/v1"
+export const envelope = "thecasebook/v1"
 
 export const wrap = (message: FromFrame | ToFrame) => ({ [envelope]: message })
 

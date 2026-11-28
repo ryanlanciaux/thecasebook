@@ -13,9 +13,9 @@ import type { FrameState } from "../frame/frame.ts"
 import type { CaseInfo } from "../protocol.ts"
 import { frameUrl, type Theme } from "../url.ts"
 
-export const defaultBase = "/__casebook/"
+export const defaultBase = "/__thecasebook/"
 
-/** Ports Casebook's own dev server tries, in order. */
+/** Ports thecasebook's own dev server tries, in order. */
 export const defaultPorts = [5316, 5317, 5318, 5319]
 
 export interface Server {
@@ -29,7 +29,7 @@ const log = (quiet: boolean, message: string) => {
 }
 
 /**
- * Starts the host's Vite dev server from `root`, with the Casebook plugin
+ * Starts the host's Vite dev server from `root`, with thecasebook's plugin
  * (added for this run when the host's config doesn't have it), or connects
  * to `url`.
  */
@@ -42,7 +42,7 @@ export const startServer = async (options: {
   if (options.url !== undefined) {
     const url = options.url.replace(/\/$/, "")
     const parsed = new URL(url)
-    const base = parsed.pathname.includes("/__casebook") ? parsed.pathname.replace(/\/?$/, "/") : defaultBase
+    const base = parsed.pathname.includes("/__thecasebook") ? parsed.pathname.replace(/\/?$/, "/") : defaultBase
     return { url: parsed.origin, base, close: async () => {} }
   }
   const require = createRequire(join(options.root, "package.json"))
@@ -50,7 +50,7 @@ export const startServer = async (options: {
   try {
     vitePath = require.resolve("vite")
   } catch {
-    throw new Error(`No vite found from ${options.root}. Run casebook in the app's folder or pass --url.`)
+    throw new Error(`No vite found from ${options.root}. Run thecasebook in the app's folder or pass --url.`)
   }
   const vite = (await import(pathToFileURL(vitePath).href)) as typeof import("vite")
   const quiet = options.quiet === true
@@ -73,16 +73,16 @@ export const startServer = async (options: {
   for (const port of ports) {
     try {
       let server = await create(port, [])
-      if (!server.config.plugins.some((plugin) => plugin.name === "casebook")) {
+      if (!server.config.plugins.some((plugin) => plugin.name === "thecasebook")) {
         await server.close()
-        const { casebook } = await import("../vite.ts")
-        log(quiet, "casebook: the app's Vite config has no casebook plugin, so it is added for this run.")
-        server = await create(port, [casebook()])
+        const { thecasebook } = await import("../vite.ts")
+        log(quiet, "thecasebook: the app's Vite config has no thecasebook plugin, so it is added for this run.")
+        server = await create(port, [thecasebook()])
       }
       await server.listen()
       const base = (server.config.base ?? "/").replace(/\/$/, "") + defaultBase
       const url = `http://127.0.0.1:${port}`
-      log(quiet, `casebook: dev server at ${url}${base}`)
+      log(quiet, `thecasebook: dev server at ${url}${base}`)
       return { url, base, close: () => server.close() }
     } catch (error) {
       lastError = error
@@ -139,11 +139,11 @@ export const loadFrame = async (
   await page.goto(url)
   let timedOut = false
   try {
-    await page.waitForSelector("html[data-casebook-ready]", { state: "attached", timeout: options.timeout ?? 20_000 })
+    await page.waitForSelector("html[data-thecasebook-ready]", { state: "attached", timeout: options.timeout ?? 20_000 })
   } catch {
     timedOut = true
   }
-  const state = (await page.evaluate(() => window.__casebook)) as FrameState | undefined
+  const state = (await page.evaluate(() => window.__thecasebook)) as FrameState | undefined
   return {
     timedOut,
     state: state ?? { ready: false, id, theme: options.theme, model: undefined, props: undefined, problems: [], log: [], catalog: [] }
@@ -210,11 +210,11 @@ export const renderCase = async (
     let sent: RenderReport["sent"]
     if (options?.messages !== undefined && options.messages.length > 0 && !loaded.timedOut) {
       const result = await page.evaluate(
-        (messages) => window.__casebookControl?.send(messages) ?? { sent: 0, error: "The frame has no control API." },
+        (messages) => window.__thecasebookControl?.send(messages) ?? { sent: 0, error: "The frame has no control API." },
         options.messages as Array<unknown>
       )
       sent = { count: result.sent, error: result.error }
-      state = ((await page.evaluate(() => window.__casebook)) as FrameState | undefined) ?? state
+      state = ((await page.evaluate(() => window.__thecasebook)) as FrameState | undefined) ?? state
     }
     const png = await page.screenshot({ animations: "disabled", caret: "hide", scale: "css" })
     const notFound = state.problems.some((p) => p.kind === "notFound")

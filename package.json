@@ -1,5 +1,5 @@
 {
-  "name": "casebook-workspace",
+  "name": "thecasebook-workspace",
   "license": "MIT",
   "private": true,
   "type": "module",
@@ -11,7 +11,7 @@
     "check:browser": "node scripts/check-browser.mjs",
     "check:shoot": "node scripts/check-shoot.mjs",
     "check:mcp": "node scripts/check-mcp.mjs",
-    "casebook": "pnpm -C examples/host-app exec casebook",
+    "thecasebook": "pnpm -C examples/host-app exec thecasebook",
     "check:devtools": "node scripts/check-devtools.mjs",
     "check:cli": "node scripts/check-cli.mjs",
     "build": "pnpm -C packages/casebook build",

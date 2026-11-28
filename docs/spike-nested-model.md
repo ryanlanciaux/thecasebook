@@ -54,9 +54,9 @@ const root = yield* HtmlHydrate.hydrateEffect(Wrapper, props, emptyContainer, st
 ## What works
 
 - **Live, from a Model:** 3e. Render the wrapper once with `HtmlServer.renderToHtml` to get every instance's path and starting state, replace the case component's entry with its encoded Model, and hydrate into an empty container. Every node is built fresh, every instance adopts its state, and the tree is live from then on. All the calls are public. Two details are not documented: the state entry for an instance is its Model encoded with `Schema.toCodecJson` (or `{ model, queries }` when the component has queries), and hydration needs an entry for the root.
-- **Live, from messages:** 3d. `ControlledInstance.dispatch` sends a case's messages to a nested instance. Casebook uses this for a wrapped case's `messages`.
+- **Live, from messages:** 3d. `ControlledInstance.dispatch` sends a case's messages to a nested instance. thecasebook uses this for a wrapped case's `messages`.
 - **Live, from props:** 3a, for components that take a seed prop.
-- **Frozen:** 2. `Controllable.pause` paints any instance at any Model. Casebook uses it for log stepping.
+- **Frozen:** 2. `Controllable.pause` paints any instance at any Model. thecasebook uses it for log stepping.
 
 ## What doesn't
 
@@ -64,11 +64,11 @@ const root = yield* HtmlHydrate.hydrateEffect(Wrapper, props, emptyContainer, st
 - A case of a reader with no owner (1b): a required read fails at mount.
 - Hydrating with a partial state (3b), or over server HTML rendered from a different state (3c).
 
-## What Casebook does
+## What thecasebook does
 
-A case whose metadata names a wrapper (`Casebook.meta(cases, { wrap })`) mounts like this:
+A case whose metadata names a wrapper (`Thecasebook.meta(cases, { wrap })`) mounts like this:
 
-1. Casebook builds a root component that renders the wrapper's providers around the case's component, with the case's props.
+1. thecasebook builds a root component that renders the wrapper's providers around the case's component, with the case's props.
 2. Without a `model`, it mounts that root with `BrowserHost.mountEffect`.
 3. With a `model`, it renders the root with `HtmlServer.renderToHtml` (with the case's `layer`), replaces the case component's entry with the encoded Model, and hydrates into the empty frame container with `HtmlHydrate.hydrateEffect` (3e).
 4. It sends the case's `messages` to the case component's instance with `ControlledInstance.dispatch` (3d), in order.

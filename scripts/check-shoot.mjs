@@ -1,4 +1,4 @@
-// Visual regression check of `casebook shoot` on the example app:
+// Visual regression check of `thecasebook shoot` on the example app:
 //
 // 1. shoot --update writes a baseline.
 // 2. shoot --diff passes.
@@ -19,17 +19,17 @@ const check = (ok, what) => {
   if (!ok) failures.push(what)
 }
 
-const dir = mkdtempSync(join(tmpdir(), "casebook-shoot-"))
+const dir = mkdtempSync(join(tmpdir(), "thecasebook-shoot-"))
 const baseline = join(dir, "baseline")
 const shoot = (...args) => {
   const started = Date.now()
-  const run = spawnSync("node_modules/.bin/casebook", ["shoot", "--out", join(dir, "shots"), "--diff", baseline, ...args], {
+  const run = spawnSync("node_modules/.bin/thecasebook", ["shoot", "--out", join(dir, "shots"), "--diff", baseline, ...args], {
     cwd: hostApp,
     encoding: "utf8"
   })
   const summary = run.stdout.trim().split("\n").at(-1)
   const report = JSON.parse(readFileSync(join(dir, "shots", "report.json"), "utf8"))
-  console.log(`     casebook shoot ${args.join(" ")} -> exit ${run.status} in ${((Date.now() - started) / 1000).toFixed(1)}s: ${summary}`)
+  console.log(`     thecasebook shoot ${args.join(" ")} -> exit ${run.status} in ${((Date.now() - started) / 1000).toFixed(1)}s: ${summary}`)
   if (run.status !== 0 && run.status !== 1) console.log(run.stderr)
   return { status: run.status, report }
 }

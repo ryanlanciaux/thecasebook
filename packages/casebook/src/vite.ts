@@ -1,7 +1,7 @@
 /**
  * The Vite plugin. Add it to the host app's Vite config. It applies to
- * `vite dev` only: it serves the gallery shell at `/__casebook/` and a frame
- * page per case at `/__casebook/frame/<Component>/<key>`, and adds nothing
+ * `vite dev` only: it serves the gallery shell at `/__thecasebook/` and a frame
+ * page per case at `/__thecasebook/frame/<Component>/<key>`, and adds nothing
  * to `vite build`. It never touches the host's index.html, root, router or
  * global styles: the host's `setup` modules (its CSS) are imported only by
  * the frame page.
@@ -9,14 +9,14 @@
 import type { Plugin, ViteDevServer } from "vite"
 import type { ThemeAdapter } from "./frame/frame.ts"
 
-export interface CasebookOptions {
+export interface ThecasebookOptions {
   /** Glob, or globs, for case modules. Default `/src/**\/*.cases.ts`. */
   readonly cases?: string | ReadonlyArray<string> | undefined
   /** Modules the frame page imports before the cases, such as the app's CSS. */
   readonly setup?: string | ReadonlyArray<string> | undefined
   /** How the frame shows dark mode. Default: the `dark` class on `<html>`. */
   readonly theme?: ThemeAdapter | undefined
-  /** Where the gallery is served. Default `/__casebook/`. */
+  /** Where the gallery is served. Default `/__thecasebook/`. */
   readonly path?: string | undefined
   /**
    * Whether frames feed Effect UI DevTools. By default they do when the
@@ -27,10 +27,10 @@ export interface CasebookOptions {
 
 export const defaultCases = "/src/**/*.cases.ts"
 
-const shellId = "/@casebook/shell-entry"
-const frameId = "/@casebook/frame-entry"
-const resolvedShell = "\0casebook-shell-entry"
-const resolvedFrame = "\0casebook-frame-entry"
+const shellId = "/@thecasebook/shell-entry"
+const frameId = "/@thecasebook/frame-entry"
+const resolvedShell = "\0thecasebook-shell-entry"
+const resolvedFrame = "\0thecasebook-frame-entry"
 
 const list = (value: string | ReadonlyArray<string> | undefined): ReadonlyArray<string> =>
   value === undefined ? [] : typeof value === "string" ? [value] : value
@@ -49,16 +49,16 @@ const page = (title: string, body: string, script: string) =>
     ""
   ].join("\n")
 
-/** The Casebook plugin. See `CasebookOptions`. */
-export const casebook = (options?: CasebookOptions): Plugin => {
-  const segment = options?.path ?? "/__casebook/"
+/** thecasebook's Vite plugin. See `ThecasebookOptions`. */
+export const thecasebook = (options?: ThecasebookOptions): Plugin => {
+  const segment = options?.path ?? "/__thecasebook/"
   const cases = list(options?.cases ?? defaultCases)
   const setup = list(options?.setup)
   let base = "/"
   let mount = segment
   let devtools = options?.devtools ?? false
   return {
-    name: "casebook",
+    name: "thecasebook",
     apply: (_, env) => env.command === "serve" && env.isPreview !== true && !("VITEST" in process.env),
     config: () => ({
       optimizeDeps: {
@@ -74,8 +74,8 @@ export const casebook = (options?: CasebookOptions): Plugin => {
     load: (id) => {
       if (id === resolvedShell) {
         return [
-          'import "casebook/shell.css";',
-          'import { runShell } from "casebook/shell";',
+          'import "thecasebook/shell.css";',
+          'import { runShell } from "thecasebook/shell";',
           `runShell(${JSON.stringify({ base: mount })});`,
           ""
         ].join("\n")
@@ -83,7 +83,7 @@ export const casebook = (options?: CasebookOptions): Plugin => {
       if (id === resolvedFrame) {
         return [
           ...setup.map((module) => `import ${JSON.stringify(module)};`),
-          'import { runFrame } from "casebook/frame";',
+          'import { runFrame } from "thecasebook/frame";',
           ...(devtools ? ['import { DevTools } from "@effect/ui-devtools";'] : []),
           `runFrame(import.meta.glob(${JSON.stringify(cases)}), { ...${JSON.stringify({ base: mount, theme: options?.theme ?? {} })}${
             devtools ? ", devtools: () => DevTools.layer()" : ""
@@ -108,8 +108,8 @@ export const casebook = (options?: CasebookOptions): Plugin => {
           return
         }
         const html = isShell
-          ? page("Casebook", '<div id="casebook"></div>', base.replace(/\/$/, "") + shellId)
-          : page("Casebook frame", '<div id="casebook-root"></div>', base.replace(/\/$/, "") + frameId)
+          ? page("thecasebook", '<div id="thecasebook"></div>', base.replace(/\/$/, "") + shellId)
+          : page("thecasebook frame", '<div id="thecasebook-root"></div>', base.replace(/\/$/, "") + frameId)
         server.transformIndexHtml(url, html).then((out) => {
           res.statusCode = 200
           res.setHeader("Content-Type", "text/html; charset=utf-8")
@@ -120,10 +120,10 @@ export const casebook = (options?: CasebookOptions): Plugin => {
       server.httpServer?.once("listening", () => {
         const address = server.httpServer?.address()
         const port = typeof address === "object" && address !== null ? address.port : undefined
-        if (port !== undefined) server.config.logger.info(`  Casebook: http://localhost:${port}${mount}`)
+        if (port !== undefined) server.config.logger.info(`  thecasebook: http://localhost:${port}${mount}`)
       })
     }
   }
 }
 
-export default casebook
+export default thecasebook

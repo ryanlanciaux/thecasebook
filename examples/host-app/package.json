@@ -17,7 +17,7 @@
     "@effect/platform-node": "4.1.7",
     "@effect/ui-devtools": "https://pkg.pr.new/Effect-TS/ui/@effect/ui-devtools@d795fa2",
     "@tailwindcss/vite": "^4.3.5",
-    "casebook": "workspace:*",
+    "thecasebook": "workspace:*",
     "tailwindcss": "4.3.5",
     "typescript": "6.0.2",
     "vite": "8.4.0"

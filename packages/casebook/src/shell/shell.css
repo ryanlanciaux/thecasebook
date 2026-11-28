@@ -1,5 +1,5 @@
 /*
- * Casebook shell styles. Loaded only by the shell page. Every rule is under
+ * thecasebook shell styles. Loaded only by the shell page. Every rule is under
  * `.cb-app` or uses a `cb-` class, so nothing reaches the host app, which
  * renders in iframes anyway.
  */

@@ -1,4 +1,4 @@
-// MCP check: starts `casebook mcp` in the example app over stdio with the
+// MCP check: starts `thecasebook mcp` in the example app over stdio with the
 // official MCP client, lists the tools, calls list_cases, render_case and
 // get_case_state, and checks that render_case returns a PNG.
 //
@@ -18,8 +18,8 @@ const check = (ok, what) => {
   if (!ok) failures.push(what)
 }
 
-const transport = new StdioClientTransport({ command: "node_modules/.bin/casebook", args: ["mcp"], cwd: hostApp, stderr: "pipe" })
-const client = new Client({ name: "casebook-check", version: "0.0.0" })
+const transport = new StdioClientTransport({ command: "node_modules/.bin/thecasebook", args: ["mcp"], cwd: hostApp, stderr: "pipe" })
+const client = new Client({ name: "thecasebook-check", version: "0.0.0" })
 try {
   await client.connect(transport)
   const tools = (await client.listTools()).tools.map((t) => t.name).sort()
@@ -72,7 +72,7 @@ try {
   check(refused.isError === true, "send_messages refuses a message the Schema rejects")
 
   // diff_case against a baseline folder.
-  const dir = mkdtempSync(join(tmpdir(), "casebook-mcp-"))
+  const dir = mkdtempSync(join(tmpdir(), "thecasebook-mcp-"))
   try {
     const before = await client.callTool({ name: "diff_case", arguments: { id: "Button/primary", baseline: dir } })
     check(before.isError === true && before.content[0].text.includes("missingBaseline"), "diff_case without a baseline says so")

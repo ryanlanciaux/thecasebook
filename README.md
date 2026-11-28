@@ -1,8 +1,8 @@
-# Casebook
+# thecasebook
 
-Casebook is a component gallery for Effect UI apps. It lists the cases an app defines with `Case.make` from `@effect/ui/testing`, renders each one live in an iframe at a real device size, in light or dark, and shows panels for the component's props, its Model, its message log, its problems and, when the Model is an effect-machine snapshot, its state chart.
+thecasebook is a component gallery for Effect UI apps. It lists the cases an app defines with `Case.make` from `@effect/ui/testing`, renders each one live in an iframe at a real device size, in light or dark, and shows panels for the component's props, its Model, its message log, its problems and, when the Model is an effect-machine snapshot, its state chart.
 
-It runs inside the app's own Vite dev server and uses the app's own copy of Effect UI. A gallery entry is a `Case`, so the same cases run in tests (`HtmlPlay.fromCase`) and in the gallery. A CLI and an MCP server render any case to a PNG, and `casebook shoot` does visual regression.
+It runs inside the app's own Vite dev server and uses the app's own copy of Effect UI. A gallery entry is a `Case`, so the same cases run in tests (`HtmlPlay.fromCase`) and in the gallery. A CLI and an MCP server render any case to a PNG, and `thecasebook shoot` does visual regression.
 
 ## Layout of this repo
 
@@ -13,7 +13,7 @@ It runs inside the app's own Vite dev server and uses the app's own copy of Effe
 
 ## Install into an app
 
-Add `casebook` as a dev dependency. It expects these peer dependencies, which the app already has:
+Add `thecasebook` as a dev dependency. It expects these peer dependencies, which the app already has:
 
 | Peer | Notes |
 | --- | --- |
@@ -22,17 +22,17 @@ Add `casebook` as a dev dependency. It expects these peer dependencies, which th
 | `vite` | 7 or later |
 | `@typeonce/effect-machine` | optional, only for the Machine tab |
 
-Casebook does not bundle Effect UI. The shell and the frames import the app's copy through the app's Vite server.
+thecasebook does not bundle Effect UI. The shell and the frames import the app's copy through the app's Vite server.
 
 Add the plugin to the app's Vite config. It applies to `vite dev` only and adds nothing to `vite build`:
 
 ```ts
-import { casebook } from "casebook/vite"
+import { thecasebook } from "thecasebook/vite"
 import { defineConfig } from "vite"
 
 export default defineConfig({
   plugins: [
-    casebook({
+    thecasebook({
       cases: "/src/**/*.cases.ts", // the default
       setup: "/src/styles.css" // modules the frame imports first, such as the app's CSS
     })
@@ -40,25 +40,25 @@ export default defineConfig({
 })
 ```
 
-Then run the app's dev server and open `/__casebook/`. Plugin options:
+Then run the app's dev server and open `/__thecasebook/`. Plugin options:
 
 - `cases`: a glob or a list of globs for case modules.
 - `setup`: modules the frame page imports before the cases. Only the frame page imports them, so the app's global CSS never reaches the shell.
 - `theme`: how a frame shows dark mode. By default the `dark` class is toggled on the frame's `<html>`. `{ darkClass, lightClass, attribute }` changes that, for example `{ attribute: "data-theme" }`.
-- `path`: where the gallery is served, `/__casebook/` by default.
+- `path`: where the gallery is served, `/__thecasebook/` by default.
 
 The plugin does not change the app's index.html, root, router or styles. `pnpm check:isolation` checks this for the example app.
 
 ## Writing cases
 
-A case module exports what `Case.make` returns. `Casebook.meta` attaches optional metadata and returns the same record, so tests can keep using it.
+A case module exports what `Case.make` returns. `Thecasebook.meta` attaches optional metadata and returns the same record, so tests can keep using it.
 
 ```ts
 import { Case } from "@effect/ui/testing"
-import { Casebook } from "casebook"
+import { Thecasebook } from "thecasebook"
 import { Button } from "./Button.ts"
 
-export const ButtonCases = Casebook.meta(
+export const ButtonCases = Thecasebook.meta(
   Case.make(Button, {
     primary: { props: { label: "Save", variant: "primary", disabled: false } },
     disabled: { props: { label: "Save", variant: "primary", disabled: true } }
@@ -77,13 +77,13 @@ Metadata fields:
 
 ### Components that need a provider
 
-A component that reads shared state needs its owner mounted above it. Define the providers once with `Casebook.wrapper` and call `child()` where the case's component goes:
+A component that reads shared state needs its owner mounted above it. Define the providers once with `Thecasebook.wrapper` and call `child()` where the case's component goes:
 
 ```ts
-const InSession = Casebook.wrapper("InSession", (h, child) =>
+const InSession = Thecasebook.wrapper("InSession", (h, child) =>
   SessionProvider(h, { props: { user: ada }, view: () => child() }))
 
-export const AccountPageCases = Casebook.meta(
+export const AccountPageCases = Thecasebook.meta(
   Case.make(AccountPage, {
     billing: { props: {}, model: { tab: "billing", confirmingSignOut: false } },
     viaMessages: { props: {}, messages: [AccountPageMessage.ClickedTab({ tab: "billing" })] }
@@ -92,21 +92,21 @@ export const AccountPageCases = Casebook.meta(
 )
 ```
 
-The case's `model` and `messages` apply to the case's component, not to the wrapper. `Case.model` only applies to a root, so Casebook starts the nested component from its Model by hydrating the wrapper with a per-path state. `docs/spike-nested-model.md` explains how, what else was tried, and a draft upstream issue that would make this simpler.
+The case's `model` and `messages` apply to the case's component, not to the wrapper. `Case.model` only applies to a root, so thecasebook starts the nested component from its Model by hydrating the wrapper with a per-path state. `docs/spike-nested-model.md` explains how, what else was tried, and a draft upstream issue that would make this simpler.
 
 ### Components driven by effect-machine
 
-When the Model is an effect-machine snapshot, pass the machine from `casebook/machine` (a separate entry, so apps without effect-machine never load it):
+When the Model is an effect-machine snapshot, pass the machine from `thecasebook/machine` (a separate entry, so apps without effect-machine never load it):
 
 ```ts
-import { CasebookMachine } from "casebook/machine"
+import { ThecasebookMachine } from "thecasebook/machine"
 
-export const SearchPanelCases = Casebook.meta(Case.make(SearchPanel, { ... }), {
-  machine: CasebookMachine.describe(searchMachine)
+export const SearchPanelCases = Thecasebook.meta(Case.make(SearchPanel, { ... }), {
+  machine: ThecasebookMachine.describe(searchMachine)
 })
 ```
 
-If the Model holds the snapshot in a field, pass `CasebookMachine.describe(machine, { snapshot: (model) => model.machine })`.
+If the Model holds the snapshot in a field, pass `ThecasebookMachine.describe(machine, { snapshot: (model) => model.machine })`.
 
 ## The gallery
 
@@ -120,25 +120,25 @@ If the Model holds the snapshot in a field, pass `CasebookMachine.describe(machi
 - Machine tab: the state chart with the active state lit. A transition whose event tag is also a payload-free message of the component sends that message.
 - Problems tab: case files that failed to load, duplicate case names, mount failures, missing services and `Failed` log entries.
 
-Every view has a URL: `/__casebook/#/SearchPanel/loading?theme=dark&device=iphone-16-pro&tab=log&at=4`.
+Every view has a URL: `/__thecasebook/#/SearchPanel/loading?theme=dark&device=iphone-16-pro&tab=log&at=4`.
 
 ## With Effect UI DevTools
 
-Casebook runs next to `DevToolsVite.plugin` in one Vite server. When the app's config has it, each gallery frame also sends its log and roots to DevTools, so the DevTools overlay in the frame and the DevTools MCP tools (`get_state`, `show_entry`, `dispatch` and the rest) work on the case. DevTools doesn't inspect the shell itself, and snapshot frames used by `render`, `shoot` and the MCP server hide the DevTools launcher, so screenshots are the same with or without it. Pass `devtools: false` to the Casebook plugin to keep frames out of DevTools.
+thecasebook runs next to `DevToolsVite.plugin` in one Vite server. When the app's config has it, each gallery frame also sends its log and roots to DevTools, so the DevTools overlay in the frame and the DevTools MCP tools (`get_state`, `show_entry`, `dispatch` and the rest) work on the case. DevTools doesn't inspect the shell itself, and snapshot frames used by `render`, `shoot` and the MCP server hide the DevTools launcher, so screenshots are the same with or without it. Pass `devtools: false` to `thecasebook()` to keep frames out of DevTools.
 
 ## CLI
 
-Run `casebook` in the app's folder. It starts the app's Vite dev server with the plugin (adding the plugin for that run if the config lacks it), on the first free port of 5316 to 5319, or uses a running server with `--url http://127.0.0.1:5173`.
+Run `thecasebook` in the app's folder. It starts the app's Vite dev server with the plugin (adding the plugin for that run if the config lacks it), on the first free port of 5316 to 5319, or uses a running server with `--url http://127.0.0.1:5173`.
 
 ```sh
-casebook dev
-casebook list [--json]
-casebook render Button/disabled --theme dark --device iphone-se --out button.png --json
-casebook render SearchPanel/results --at 2
-casebook render ProfileForm/filled --send '[{"_tag":"UpdatedNote","note":"Hi"},{"_tag":"ClickedSubmit"}]'
-casebook shoot --out .casebook/shots --diff baseline --tolerance 0.001 --only "Button/*" --themes light,dark --devices desktop,iphone-16-pro
-casebook shoot --diff baseline --update
-casebook mcp
+thecasebook dev
+thecasebook list [--json]
+thecasebook render Button/disabled --theme dark --device iphone-se --out button.png --json
+thecasebook render SearchPanel/results --at 2
+thecasebook render ProfileForm/filled --send '[{"_tag":"UpdatedNote","note":"Hi"},{"_tag":"ClickedSubmit"}]'
+thecasebook shoot --out .thecasebook/shots --diff baseline --tolerance 0.001 --only "Button/*" --themes light,dark --devices desktop,iphone-16-pro
+thecasebook shoot --diff baseline --update
+thecasebook mcp
 ```
 
 - `dev` serves the gallery without editing the app's Vite config, until Ctrl-C.
@@ -147,7 +147,7 @@ casebook mcp
 
 ## MCP
 
-`casebook mcp` is an MCP server over stdio with five tools:
+`thecasebook mcp` is an MCP server over stdio with five tools:
 
 | Tool | Does |
 | --- | --- |
@@ -155,14 +155,14 @@ casebook mcp
 | `render_case` | `{ id, theme?, device?, at? }`: a PNG of the case as image content, and the JSON report as text |
 | `get_case_state` | `{ id, theme? }`: the Model, props, problems and log, without a screenshot |
 | `send_messages` | `{ id, messages, theme?, device? }`: mounts the case, sends the messages to its component, and returns a PNG and the report with the Model they led to |
-| `diff_case` | `{ id, theme?, device?, baseline?, tolerance? }`: compares a render with its baseline PNG (default folder `.casebook/baseline`, as written by `shoot --diff .casebook/baseline --update`) and returns the result, the PNG and a diff image on a mismatch |
+| `diff_case` | `{ id, theme?, device?, baseline?, tolerance? }`: compares a render with its baseline PNG (default folder `.thecasebook/baseline`, as written by `shoot --diff .thecasebook/baseline --update`) and returns the result, the PNG and a diff image on a mismatch |
 
 Example `.mcp.json` in the app's folder:
 
 ```json
 {
   "mcpServers": {
-    "casebook": { "command": "npx", "args": ["casebook", "mcp"] }
+    "thecasebook": { "command": "npx", "args": ["thecasebook", "mcp"] }
   }
 }
 ```
@@ -180,13 +180,13 @@ pnpm check:browser      # drives the gallery in Chromium, screenshots in .shots/
 pnpm check:shoot        # shoot --diff passes twice, then fails after a CSS change
 pnpm check:cli          # list, render (--at, --send), exit codes, dev
 pnpm check:mcp          # an MCP client calls every tool, render_case returns a PNG
-pnpm check:devtools     # Casebook next to Effect UI DevTools in one Vite server
+pnpm check:devtools     # thecasebook next to Effect UI DevTools in one Vite server
 pnpm build              # compile packages/casebook to dist
-pnpm check:pack         # pack casebook, install the tarball in a copy of the example, run it
-pnpm -C examples/host-app dev   # the example app on port 5310, gallery at /__casebook/
+pnpm check:pack         # pack thecasebook, install the tarball in a copy of the example, run it
+pnpm -C examples/host-app dev   # the example app on port 5310, gallery at /__thecasebook/
 ```
 
-In this workspace the package's `exports` point at its TypeScript source, which Vite compiles and Node runs with its built-in type stripping, so edits need no build step. `pnpm build` compiles it to `packages/casebook/dist` with `tsc`, and `pnpm pack` (through `publishConfig`) ships a package whose `exports` and `casebook` bin point at that compiled JavaScript. `pnpm check:pack` checks the packed tarball in a copy of the example app.
+In this workspace the package's `exports` point at its TypeScript source, which Vite compiles and Node runs with its built-in type stripping, so edits need no build step. `pnpm build` compiles it to `packages/casebook/dist` with `tsc`, and `pnpm pack` (through `publishConfig`) ships a package whose `exports` and `thecasebook` bin point at that compiled JavaScript. `pnpm check:pack` checks the packed tarball in a copy of the example app.
 
 ## Versions
 
@@ -208,4 +208,4 @@ This repo tracks the newest Effect UI snapshot, which is younger than the usual 
 | `zod` | 4.6.7 |
 | Node, pnpm | 24.13.0, 12.14.0 |
 
-`@effect/platform-node` 4.1.7 is installed in the example app for `DevToolsVite.plugin` (used by `pnpm check:devtools`). `@effect/platform-browser` is not needed. `@effect/ui-devtools` is an optional peer of `casebook`: the frame imports the app's copy only when the app runs `DevToolsVite.plugin`.
+`@effect/platform-node` 4.1.7 is installed in the example app for `DevToolsVite.plugin` (used by `pnpm check:devtools`). `@effect/platform-browser` is not needed. `@effect/ui-devtools` is an optional peer of `thecasebook`: the frame imports the app's copy only when the app runs `DevToolsVite.plugin`.

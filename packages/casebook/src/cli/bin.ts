@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * The `casebook` command. Run it in the app's folder.
+ * The `thecasebook` command. Run it in the app's folder.
  */
 import { mkdirSync, writeFileSync } from "node:fs"
 import { dirname, resolve } from "node:path"
@@ -10,7 +10,7 @@ import { runMcp } from "./mcp.ts"
 import { deviceOrThrow, launchBrowser, readCatalog, renderCase, startServer, shotName } from "./runtime.ts"
 import { shoot } from "./shoot.ts"
 
-const usage = `Usage: casebook <command> [options]
+const usage = `Usage: thecasebook <command> [options]
 
 Commands:
   dev                        Start the app's dev server with the gallery, until Ctrl-C.
@@ -21,18 +21,18 @@ Commands:
 
 Common options:
   --url <url>                Use a running dev server instead of starting the app's Vite.
-  --port <n>                 Port for the dev server Casebook starts (default: first free of 5316-5319).
+  --port <n>                 Port for the dev server thecasebook starts (default: first free of 5316-5319).
   --json                     Print JSON.
 
 render:
   --theme light|dark         Default light.
   --device <id|WxH>          Default desktop. Devices: ${devices.map((d) => d.id).join(", ")}.
-  --out <file.png>           Default .casebook/<Component>--<key>--<theme>--<device>.png.
+  --out <file.png>           Default .thecasebook/<Component>--<key>--<theme>--<device>.png.
   --at <seq>                 Show the case paused at this log entry (see the Log tab or --json).
   --send <json>              A JSON array of messages to send to the component after it mounts.
 
 shoot:
-  --out <dir>                Default .casebook/shots.
+  --out <dir>                Default .thecasebook/shots.
   --diff <baselineDir>       Compare with the PNGs in this folder. Exit 1 on a mismatch or a missing baseline.
   --update                   Write the shots into the baseline folder instead of failing.
   --tolerance <ratio>        Share of pixels that may differ. Default 0.001.
@@ -96,7 +96,7 @@ const main = async () => {
   if (command === "dev") {
     if (url !== undefined) throw new Error("dev starts its own server, so it takes no --url.")
     const server = await startServer({ root, port })
-    process.stdout.write(`Casebook: ${server.url}${server.base}\n`)
+    process.stdout.write(`thecasebook: ${server.url}${server.base}\n`)
     await new Promise<void>((resolve) => {
       process.once("SIGINT", resolve)
       process.once("SIGTERM", resolve)
@@ -123,7 +123,7 @@ const main = async () => {
         if (id === undefined || !id.includes("/")) throw new Error("render needs a case id, <Component>/<key>.")
         const theme = themesOf([args.one("theme") ?? "light"])[0]!
         const device = deviceOrThrow(args.one("device") ?? defaultDevice)
-        const out = resolve(args.one("out") ?? `.casebook/${shotName(id, theme, device.id)}`)
+        const out = resolve(args.one("out") ?? `.thecasebook/${shotName(id, theme, device.id)}`)
         const atText = args.one("at")
         const at = atText === undefined ? undefined : Number(atText)
         if (at !== undefined && !Number.isInteger(at)) throw new Error("--at takes a log entry number.")
@@ -154,7 +154,7 @@ const main = async () => {
           browser,
           server,
           {
-            out: args.one("out") ?? ".casebook/shots",
+            out: args.one("out") ?? ".thecasebook/shots",
             diff: args.one("diff"),
             update: args.has("update"),
             tolerance,
@@ -191,7 +191,7 @@ main().then(
     if (code !== undefined) process.exit(code)
   },
   (error) => {
-    process.stderr.write(`casebook: ${error instanceof Error ? error.message : String(error)}\n`)
+    process.stderr.write(`thecasebook: ${error instanceof Error ? error.message : String(error)}\n`)
     process.exit(1)
   }
 )

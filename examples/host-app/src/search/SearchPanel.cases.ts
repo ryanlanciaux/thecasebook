@@ -1,6 +1,6 @@
 import { Case } from "@effect/ui/testing"
-import { Casebook } from "casebook"
-import { CasebookMachine } from "casebook/machine"
+import { Thecasebook } from "thecasebook"
+import { ThecasebookMachine } from "thecasebook/machine"
 import { Effect } from "effect"
 import { RunSearch, SearchPanelMessage, SearchPanelNoDeps } from "./SearchPanel.ts"
 import { SearchEvent, searchMachine, snapshotAfter } from "./searchMachine.ts"
@@ -11,7 +11,7 @@ const instant = RunSearch.toLayer(
   Effect.succeed(({ query }) => Effect.succeed(SearchPanelMessage.SucceededRunSearch({ items: [`${query} guide`, `${query} API`] })))
 )
 
-export const SearchPanelCases = Casebook.meta(
+export const SearchPanelCases = Thecasebook.meta(
   Case.make(SearchPanelNoDeps, {
     idle: { props, layer: instant },
     loading: { props, model: snapshotAfter(SearchEvent.UpdatedQuery({ draft: "layers" }), SearchEvent.SubmittedSearch()), layer: pending },
@@ -36,5 +36,5 @@ export const SearchPanelCases = Casebook.meta(
       messages: [SearchPanelMessage.UpdatedQuery({ draft: "x" }), SearchPanelMessage.SubmittedSearch()]
     }
   }),
-  { group: "Search", title: "Search panel", machine: CasebookMachine.describe(searchMachine) }
+  { group: "Search", title: "Search panel", machine: ThecasebookMachine.describe(searchMachine) }
 )

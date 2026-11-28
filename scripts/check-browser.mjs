@@ -30,7 +30,7 @@ try {
   const frame = () => page.frameLocator("iframe.cb-frame")
   const frameReady = async () => {
     await page.waitForSelector('iframe.cb-frame[data-ready="true"]', { timeout: 20_000 })
-    await frame().locator("html[data-casebook-ready]").waitFor({ state: "attached", timeout: 20_000 })
+    await frame().locator("html[data-thecasebook-ready]").waitFor({ state: "attached", timeout: 20_000 })
   }
   const openCase = async (id) => {
     await page.locator(`[data-case="${id}"]`).click()
@@ -39,7 +39,7 @@ try {
   }
 
   // 1. The gallery opens on the first case.
-  await page.goto(vite.url + "/__casebook/")
+  await page.goto(vite.url + "/__thecasebook/")
   await frameReady()
   check((await page.locator(".cb-case").count()) >= 19, "sidebar lists every case")
   check(/^#\/Button\/primary/.test(await page.evaluate(() => location.hash)), "first case is selected and in the URL")
@@ -108,7 +108,7 @@ try {
   const other = await browser.newPage({ viewport: { width: 1280, height: 800 } })
   let frameLoads = 0
   other.on("framenavigated", (f) => {
-    if (f !== other.mainFrame() && f.url().includes("/__casebook/frame/")) frameLoads++
+    if (f !== other.mainFrame() && f.url().includes("/__thecasebook/frame/")) frameLoads++
   })
   await other.goto(link)
   await other.waitForSelector('iframe.cb-frame[data-ready="true"]', { timeout: 20_000 })

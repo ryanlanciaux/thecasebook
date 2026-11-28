@@ -1,8 +1,8 @@
 import { Case } from "@effect/ui/testing"
-import { Casebook } from "casebook"
+import { Thecasebook } from "thecasebook"
 import { Button } from "./Button.ts"
 
-export const ButtonCases = Casebook.meta(
+export const ButtonCases = Thecasebook.meta(
   Case.make(Button, {
     primary: { props: { label: "Save changes", variant: "primary", disabled: false } },
     secondary: { props: { label: "Cancel", variant: "secondary", disabled: false } },

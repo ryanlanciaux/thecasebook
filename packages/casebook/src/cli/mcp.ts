@@ -1,5 +1,5 @@
 /**
- * `casebook mcp`: an MCP server over stdio with `list_cases`,
+ * `thecasebook mcp`: an MCP server over stdio with `list_cases`,
  * `render_case` and `get_case_state`. It starts the app's Vite dev server
  * (or uses `--url`) and Chromium on the first call, and stops both when the
  * client disconnects.
@@ -23,7 +23,7 @@ export const runMcp = async (options: { readonly root: string; readonly url: str
       return { server, browser }
     })())
 
-  const mcp = new McpServer({ name: "casebook", version: "0.0.0" })
+  const mcp = new McpServer({ name: "thecasebook", version: "0.0.0" })
 
   mcp.registerTool(
     "list_cases",
@@ -122,13 +122,13 @@ export const runMcp = async (options: { readonly root: string; readonly url: str
     "diff_case",
     {
       description:
-        "Render a case and compare it with its baseline PNG from casebook shoot --diff <dir> --update. " +
+        "Render a case and compare it with its baseline PNG from thecasebook shoot --diff <dir> --update. " +
         "Returns the match result, the new PNG and, on a mismatch, a diff image with the changed pixels in red.",
       inputSchema: {
         id: z.string().describe("The case id, <Component>/<key>"),
         theme,
         device,
-        baseline: z.string().optional().describe("The baseline folder, relative to the app. Default .casebook/baseline"),
+        baseline: z.string().optional().describe("The baseline folder, relative to the app. Default .thecasebook/baseline"),
         tolerance: z.number().optional().describe("Share of pixels that may differ. Default 0.001")
       }
     },
@@ -136,7 +136,7 @@ export const runMcp = async (options: { readonly root: string; readonly url: str
       const { server, browser } = await ready()
       const resolved = deviceOrThrow(device ?? defaultDevice)
       const { png, report } = await renderCase(browser, server, id, theme ?? "light", resolved)
-      const file = join(resolve(options.root, baseline ?? ".casebook/baseline"), shotName(id, theme ?? "light", resolved.id))
+      const file = join(resolve(options.root, baseline ?? ".thecasebook/baseline"), shotName(id, theme ?? "light", resolved.id))
       if (!existsSync(file)) {
         return {
           content: [

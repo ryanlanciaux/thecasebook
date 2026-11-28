@@ -29,7 +29,7 @@ export interface MachineChart {
   readonly initial: string
 }
 
-/** What `CasebookMachine.describe` returns. */
+/** What `ThecasebookMachine.describe` returns. */
 export interface MachineDescriptor {
   readonly chart: () => MachineChart
   /** The paths of the active state nodes for a Model. */
@@ -44,9 +44,9 @@ export interface Meta {
   readonly title?: string | undefined
   /** The sidebar group. Cases without one go under "Components". */
   readonly group?: string | undefined
-  /** The machine behind the Model, from `CasebookMachine.describe`. */
+  /** The machine behind the Model, from `ThecasebookMachine.describe`. */
   readonly machine?: MachineDescriptor | undefined
-  /** Providers to mount around the case, from `Casebook.wrapper`. */
+  /** Providers to mount around the case, from `Thecasebook.wrapper`. */
   readonly wrap?: Wrapper | undefined
   /** Props the Controls tab leaves out, by top-level field name. */
   readonly controls?: { readonly hide?: ReadonlyArray<string> | undefined } | undefined
@@ -63,8 +63,8 @@ export interface Meta {
  * value the case's component reads. Made with `wrapper`.
  */
 export interface Wrapper {
-  readonly "~casebook/Wrapper": true
-  /** The name of the root component Casebook builds around the case. */
+  readonly "~thecasebook/Wrapper": true
+  /** The name of the root component thecasebook builds around the case. */
   readonly name: string
   /**
    * Draws the providers. Call `child()` where the case's component goes,
@@ -74,21 +74,21 @@ export interface Wrapper {
 }
 
 /**
- * Defines providers to mount around a case. Casebook builds a root
+ * Defines providers to mount around a case. thecasebook builds a root
  * component named `name` whose view is `wrap`, and places the case's
  * component where `wrap` calls `child()`. The case's `model` and `messages`
  * still apply to the case's component, not to the wrapper (see
  * docs/spike-nested-model.md for how).
  *
  * ```ts
- * const InSession = Casebook.wrapper("InSession", (h, child) =>
+ * const InSession = Thecasebook.wrapper("InSession", (h, child) =>
  *   SessionProvider(h, { props: { user: ada }, view: () => child() }))
  *
- * export const AccountPageCases = Casebook.meta(Case.make(AccountPage, { ... }), { wrap: InSession })
+ * export const AccountPageCases = Thecasebook.meta(Case.make(AccountPage, { ... }), { wrap: InSession })
  * ```
  */
 export const wrapper = (name: string, wrap: (h: any, child: () => any) => any): Wrapper => ({
-  "~casebook/Wrapper": true,
+  "~thecasebook/Wrapper": true,
   name,
   wrap
 })
@@ -96,7 +96,7 @@ export const wrapper = (name: string, wrap: (h: any, child: () => any) => any): 
 /** How the frame lays out a case. */
 export type Layout = "padded" | "centered" | "fullscreen"
 
-export const MetaKey: unique symbol = Symbol.for("casebook/Meta") as never
+export const MetaKey: unique symbol = Symbol.for("thecasebook/Meta") as never
 
 /**
  * Attaches metadata to the record `Case.make` returns and returns the same
@@ -111,4 +111,4 @@ export const meta = <Cases extends object>(cases: Cases, options: Meta): Cases =
 export const metaOf = (cases: unknown): Meta | undefined =>
   typeof cases === "object" && cases !== null ? (cases as { [MetaKey]?: Meta })[MetaKey] : undefined
 
-export const Casebook = { meta, metaOf, wrapper }
+export const Thecasebook = { meta, metaOf, wrapper }

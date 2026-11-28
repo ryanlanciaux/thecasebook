@@ -174,7 +174,7 @@ export const defaultValue = (control: Control): Json => {
 }
 
 /** Marks a key to remove in `setIn`. */
-export const remove: unique symbol = Symbol.for("casebook/controls/remove") as never
+export const remove: unique symbol = Symbol.for("thecasebook/controls/remove") as never
 
 /** Returns `doc` with the value at `path` replaced, or removed with `remove`. */
 export const setIn = (doc: Json, path: ReadonlyArray<string>, value: Json | typeof remove): Json => {

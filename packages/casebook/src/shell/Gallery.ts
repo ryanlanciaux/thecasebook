@@ -24,7 +24,7 @@ import {
 
 type H = Html.H<ShellMessage>
 
-const MeasureStage = Mount.makeStream("casebook/MeasureStage", {}, (node: HTMLElement) =>
+const MeasureStage = Mount.makeStream("thecasebook/MeasureStage", {}, (node: HTMLElement) =>
   Stream.callback<{ readonly width: number; readonly height: number }>(Effect.fnUntraced(function*(queue) {
     const observer = yield* Effect.acquireRelease(
       Effect.sync(() => {
@@ -171,13 +171,13 @@ const fromFrame = (model: ShellModel, message: FromFrame, base: string): ShellMo
 
 export const makeShell = (base: string) =>
   Html.component({
-    name: "Casebook",
+    name: "thecasebook",
     model: ShellModelSchema,
     message: ShellMessage
   }).make({
     init: () => {
       const view = parseHash(location.hash)
-      const stored = localStorage.getItem("casebook:shellTheme")
+      const stored = localStorage.getItem("thecasebook:shellTheme")
       return {
         catalog: [],
         catalogLoaded: false,
@@ -277,7 +277,7 @@ export const makeShell = (base: string) =>
         )
       },
       PickedShellTheme: ($, { theme }) => {
-        localStorage.setItem("casebook:shellTheme", theme)
+        localStorage.setItem("thecasebook:shellTheme", theme)
         return $.evolve({ shellTheme: theme })
       },
       ClickedFit: ($) => $.evolve({ fit: true }),
@@ -410,7 +410,7 @@ const TopBar = (h: H, model: ShellModel) => {
   return h.header.class("cb-bar").children(
     h.div.class("cb-brand").children(
       h.span.class("cb-logo").attr("aria-hidden", "true"),
-      h.strong("Casebook")
+      h.strong("thecasebook")
     ),
     h.div.class("cb-crumb").children(
       info === undefined ? h.span.class("cb-dim").children("No case") : h.span(
@@ -872,7 +872,7 @@ const LogTab = (h: H, model: ShellModel) => {
 const MachineTab = (h: H, model: ShellModel) => {
   const chart = model.frame.chart
   if (chart === null) {
-    return h.p.class("cb-empty").children("This case has no machine. Pass machine: CasebookMachine.describe(machine) to Casebook.meta.")
+    return h.p.class("cb-empty").children("This case has no machine. Pass machine: ThecasebookMachine.describe(machine) to Thecasebook.meta.")
   }
   return MachineChartView(h, chart, model.frame.active, model.frame.enabled, model.frame.dispatchable)
 }
