@@ -2,7 +2,7 @@
  * The shell's URL state, kept in the hash so the host's router never sees
  * it: `#/<Component>/<key>?theme=dark&device=iphone-16-pro`.
  */
-import { defaultDevice, resolveDevice } from "./devices.ts"
+import { resolveDevice, responsiveDevice } from "./devices.ts"
 
 export type Theme = "light" | "dark"
 
@@ -13,14 +13,14 @@ export interface View {
   /** The case's name, `<Component>/<key>`, or `undefined` when none is chosen. */
   readonly id: string | undefined
   readonly theme: Theme
-  /** A device id or a custom `WxH`. */
+  /** `"responsive"`, a device id, or a custom `WxH`. */
   readonly device: string
   readonly tab: PanelTab
   /** The log entry the stage is paused at. */
   readonly at: number | undefined
 }
 
-export const defaultView: View = { id: undefined, theme: "light", device: defaultDevice, tab: "controls", at: undefined }
+export const defaultView: View = { id: undefined, theme: "light", device: responsiveDevice, tab: "controls", at: undefined }
 
 const decodeSegment = (segment: string): string | undefined => {
   try {
@@ -42,7 +42,9 @@ export const parseHash = (hash: string): View => {
     : undefined
   const theme = search.get("theme") === "dark" ? "dark" : "light"
   const deviceParam = search.get("device")
-  const device = deviceParam !== null && resolveDevice(deviceParam) !== undefined ? deviceParam : defaultDevice
+  const device = deviceParam === responsiveDevice || (deviceParam !== null && resolveDevice(deviceParam) !== undefined)
+    ? deviceParam
+    : responsiveDevice
   const tabParam = search.get("tab")
   const tab = panelTabs.find((t) => t === tabParam) ?? defaultView.tab
   const atParam = search.get("at")

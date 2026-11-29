@@ -5,7 +5,7 @@ import { Command, Mount, type View as UiView } from "@effect/ui"
 import { Html, HtmlCommand, HtmlSubscription } from "@effect/ui/html"
 import { Effect, Queue, Stream } from "effect"
 import { type Control, defaultValue, getIn, type Json, remove, setIn } from "../controls.ts"
-import { devices, resolveDevice } from "../devices.ts"
+import { devices, resolveDevice, responsiveDevice } from "../devices.ts"
 import type { CaseInfo, FromFrame, LogRow, MachineChart } from "../protocol.ts"
 import { layoutChart } from "./chartLayout.ts"
 import { frameUrl, type PanelTab, panelTabs, parseHash, printHash, type View } from "../url.ts"
@@ -57,6 +57,8 @@ const tabLabels: Record<PanelTab, string> = {
   machine: "Machine",
   problems: "Problems"
 }
+
+const isResponsiveDevice = (model: ShellModel) => model.view.device === responsiveDevice
 
 const deviceOf = (model: ShellModel) => resolveDevice(model.view.device) ?? devices[0]!
 
@@ -414,8 +416,9 @@ const Icon = (h: H, d: string) =>
   )
 
 const TopBar = (h: H, model: ShellModel) => {
+  const isResponsive = isResponsiveDevice(model)
   const device = deviceOf(model)
-  const isCustom = devices.every((d) => d.id !== model.view.device)
+  const isCustom = !isResponsive && devices.every((d) => d.id !== model.view.device)
   const info = model.catalog.find((c) => c.id === model.view.id)
   return h.header.class("cb-bar").children(
     h.div.class("cb-brand").children(
@@ -436,8 +439,9 @@ const TopBar = (h: H, model: ShellModel) => {
         .attr("data-testid", "device")
         .on("change", ({ value }) => ShellMessage.PickedDevice({ device: value }))
         .children(
+          h.option.key(responsiveDevice).attr("value", responsiveDevice).prop("selected", isResponsive).children("Responsive"),
           devices.map((d) =>
-            h.option.key(d.id).attr("value", d.id).prop("selected", !isCustom && d.id === device.id).children(
+            h.option.key(d.id).attr("value", d.id).prop("selected", !isResponsive && !isCustom && d.id === device.id).children(
               `${d.label}  ${d.width}x${d.height}`
             )
           ),
@@ -451,7 +455,7 @@ const TopBar = (h: H, model: ShellModel) => {
       h.input.class("cb-num").attr("type", "number").attr("aria-label", "Height").value(String(model.customHeight))
         .on("change", ({ value }) => ShellMessage.UpdatedCustomHeight({ value }))
     ),
-    h.div.class("cb-seg").attr("role", "group").attr("aria-label", "Zoom").children(
+    !isResponsive && h.div.class("cb-seg").attr("role", "group").attr("aria-label", "Zoom").children(
       h.button.attr("type", "button").class(model.fit ? "is-on" : "").on("click", ShellMessage.ClickedFit()).children("Fit"),
       h.button.attr("type", "button").class(!model.fit ? "is-on" : "").on("click", ShellMessage.ClickedActualSize()).children("100%")
     ),
@@ -558,6 +562,7 @@ const Sidebar = (h: H, model: ShellModel) => {
 }
 
 const Stage = (h: H, model: ShellModel) => {
+  const isResponsive = isResponsiveDevice(model)
   const device = deviceOf(model)
   const s = scale(model)
   const info = model.catalog.find((c) => c.id === model.view.id)
@@ -580,10 +585,14 @@ const Stage = (h: H, model: ShellModel) => {
           .children(c.key)
       )
     ),
-    h.div.key("canvas").class("cb-canvas").children(
+    h.div.key("canvas").class("cb-canvas", isResponsive ? "cb-canvas-responsive" : "").children(
       h.div
-        .class("cb-device", `cb-device-${device.kind}`)
-        .style({ width: `${Math.round(device.width * s)}px`, height: `${Math.round(device.height * s)}px` })
+        .class("cb-device", isResponsive ? "cb-device-responsive" : `cb-device-${device.kind}`)
+        .style(
+          isResponsive
+            ? { width: "100%", height: "100%" }
+            : { width: `${Math.round(device.width * s)}px`, height: `${Math.round(device.height * s)}px` }
+        )
         .children(
           model.frameSrc !== undefined &&
             h.iframe
@@ -592,16 +601,20 @@ const Stage = (h: H, model: ShellModel) => {
               .attr("title", "Case " + (model.view.id ?? ""))
               .attr("src", model.frameSrc)
               .attr("data-ready", model.frame.ready ? "true" : "false")
-              .style({
-                width: `${device.width}px`,
-                height: `${device.height}px`,
-                transform: `scale(${s})`,
-                transformOrigin: "0 0"
-              })
+              .style(
+                isResponsive
+                  ? { width: "100%", height: "100%", transform: "none" }
+                  : {
+                      width: `${device.width}px`,
+                      height: `${device.height}px`,
+                      transform: `scale(${s})`,
+                      transformOrigin: "0 0"
+                    }
+              )
         ),
-      h.div.class("cb-size").children(
-        `${device.label} · ${device.width}x${device.height} · ${Math.round(s * 100)}%`,
-        model.pausedAt !== null && h.span.class("cb-paused").children(` · Paused at #${model.pausedAt}`)
+      (!isResponsive || model.pausedAt !== null) && h.div.class("cb-size", isResponsive ? "cb-size-responsive" : "").children(
+        !isResponsive && `${device.label} · ${device.width}x${device.height} · ${Math.round(s * 100)}%`,
+        model.pausedAt !== null && h.span.class("cb-paused").children(isResponsive ? `Paused at #${model.pausedAt}` : ` · Paused at #${model.pausedAt}`)
       )
     ),
     model.problems.length > 0 &&

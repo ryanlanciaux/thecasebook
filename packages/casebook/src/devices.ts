@@ -18,6 +18,9 @@ export const devices: ReadonlyArray<Device> = [
 
 export const defaultDevice = "desktop"
 
+/** Gallery-only viewport mode that fills the stage at 1:1 with no device frame. */
+export const responsiveDevice = "responsive"
+
 const custom = /^(\d{2,5})x(\d{2,5})$/
 
 /**

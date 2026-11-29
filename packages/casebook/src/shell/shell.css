@@ -479,6 +479,14 @@ html:has(.cb-app) iframe[data-effect-ui-devtools] {
   padding: 16px;
 }
 
+.cb-canvas-responsive {
+  padding: 0;
+  gap: 0;
+  overflow: hidden;
+  align-items: stretch;
+  justify-content: stretch;
+}
+
 .cb-device {
   position: relative;
   flex: none;
@@ -486,6 +494,13 @@ html:has(.cb-app) iframe[data-effect-ui-devtools] {
   border-radius: 10px;
   background: #fff;
   box-shadow: var(--cb-shadow);
+}
+
+.cb-device-responsive {
+  flex: 1;
+  min-height: 0;
+  border-radius: 0;
+  box-shadow: none;
 }
 
 .cb-device-phone {
@@ -501,6 +516,13 @@ html:has(.cb-app) iframe[data-effect-ui-devtools] {
 .cb-size {
   font: 11px var(--cb-mono);
   color: var(--cb-dim);
+}
+
+.cb-size-responsive {
+  padding: 6px 12px;
+  text-align: center;
+  border-top: 1px solid var(--cb-line);
+  background: var(--cb-bar);
 }
 
 .cb-paused {

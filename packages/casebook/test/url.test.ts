@@ -29,6 +29,8 @@ describe("shell hash", () => {
     const view = { id: "Theme select/open key", theme: "dark", device: "pixel-8", tab: "log", at: 3 } as const
     expect(parseHash(printHash(view))).toEqual(view)
     expect(printHash({ ...defaultView, id: "Button/primary" })).toBe("#/Button/primary")
+    expect(parseHash("#/Button/primary?device=desktop").device).toBe("desktop")
+    expect(parseHash("#/Button/primary?device=responsive").device).toBe("responsive")
   })
 })
 
