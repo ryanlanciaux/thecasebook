@@ -127,6 +127,8 @@ export type FromFrame = typeof FromFrame.Type
 
 export const ToFrame = Schema.Union([
   Schema.TaggedStruct("SetTheme", { theme: Schema.Literals(["light", "dark"]) }),
+  /** Switches the frame to another case without reloading the document. `id` is empty for none. */
+  Schema.TaggedStruct("Show", { id: Schema.UndefinedOr(Schema.String), theme: Schema.Literals(["light", "dark"]) }),
   Schema.TaggedStruct("SetProps", { props: Schema.Unknown }),
   Schema.TaggedStruct("Restart", { model: Schema.Unknown, useCaseModel: Schema.Boolean }),
   Schema.TaggedStruct("Reset", {}),

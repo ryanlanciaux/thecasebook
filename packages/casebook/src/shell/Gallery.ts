@@ -44,6 +44,10 @@ const FocusSearch = HtmlCommand.Focus.make({ ref: SearchInput }).pipe(Command.as
 
 const post = (args: Parameters<typeof PostToFrame.make>[0]) => PostToFrame.make(args).pipe(Command.asNoop)
 
+/** Tells the frame to switch to the model's case, without reloading its document. */
+const showCase = (model: ShellModel) =>
+  post({ message: { _tag: "Show", id: model.view.id, theme: model.view.theme } })
+
 const writeHash = (args: Parameters<typeof WriteHash.make>[0]) => WriteHash.make(args).pipe(Command.asNoop)
 
 const tabLabels: Record<PanelTab, string> = {
@@ -78,11 +82,10 @@ const urlOf = (view: View) => printHash(view)
 // update helpers
 // ---------------------------------------------------------------------------
 
-const selectCase = (model: ShellModel, id: string, base: string): ShellModel => ({
+const selectCase = (model: ShellModel, id: string): ShellModel => ({
   ...model,
   view: { ...model.view, id, at: undefined },
-  frameSrc: frameUrl(base, id, { theme: model.view.theme }),
-  frameNonce: model.frameNonce + 1,
+  // The frame document stays: `showCase` tells it to switch.
   frame: emptyFrame,
   jsonDrafts: {},
   modelDraft: null,
@@ -116,7 +119,7 @@ const fromFrame = (model: ShellModel, message: FromFrame, base: string): ShellMo
         pauseNote: "",
         replay: null
       }
-      if (model.view.id === undefined && message.cases.length > 0) return selectCase(next, message.cases[0]!.id, base)
+      if (model.view.id === undefined && message.cases.length > 0) return selectCase(next, message.cases[0]!.id)
       return next
     }
     case "Mounted":
@@ -214,6 +217,12 @@ export const makeShell = (base: string) =>
         const next = fromFrame($.model, message, base)
         const commands: Array<ReturnType<typeof post>> = []
         if (next.view.id !== $.model.view.id) commands.push(writeHash({ hash: urlOf(next.view) }))
+        // A new frame document (the first, or one Vite reloaded after an edit)
+        // opens the case in its URL. When the shell is showing another, say so.
+        if (message._tag === "Catalog" && next.view.id !== undefined) {
+          const loaded = (next.frameSrc ?? "").split("?")[0]
+          if (loaded !== frameUrl(base, next.view.id).split("?")[0]) commands.push(showCase(next))
+        }
         if (message._tag === "Ready" && message.id !== "") {
           commands.push(post({ message: { _tag: "SetTheme", theme: next.view.theme } }))
           if (next.view.at !== undefined) commands.push(post({ message: { _tag: "PauseAt", seq: next.view.at } }))
@@ -224,7 +233,8 @@ export const makeShell = (base: string) =>
         const view = parseHash(hash)
         const current = $.model
         if (view.id !== undefined && view.id !== current.view.id) {
-          return selectCase({ ...current, view: { ...view } }, view.id, base)
+          const selected = selectCase({ ...current, view: { ...view } }, view.id)
+          return $.set(selected).run(showCase(selected))
         }
         const next = { ...current, view: { ...view, id: view.id ?? current.view.id } }
         return view.theme !== current.view.theme
@@ -244,12 +254,12 @@ export const makeShell = (base: string) =>
           : at < 0 ? 0 : at
         const id = visible[index]!.id
         if (id === $.model.view.id) return $.model
-        const next = selectCase($.model, id, base)
-        return $.set(next).run(writeHash({ hash: urlOf(next.view) }))
+        const next = selectCase($.model, id)
+        return $.set(next).run(showCase(next), writeHash({ hash: urlOf(next.view) }))
       },
       ClickedCase: ($, { id }) => {
-        const next = selectCase($.model, id, base)
-        return $.set(next).run(writeHash({ hash: urlOf(next.view) }))
+        const next = selectCase($.model, id)
+        return $.set(next).run(showCase(next), writeHash({ hash: urlOf(next.view) }))
       },
       PickedDevice: ($, { device }) => {
         const id = device === "custom" ? `${$.model.customWidth}x${$.model.customHeight}` : device
