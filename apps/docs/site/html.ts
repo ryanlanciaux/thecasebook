@@ -33,9 +33,11 @@ export const list = (items: ReadonlyArray<string>): string => `<ul>${items.map((
  * case frame and a button that opens the playground.
  */
 export const playground = (caseId: string, options?: { readonly height?: number; readonly query?: string; readonly device?: string; readonly previewHeight?: number }): string => {
-  // The gallery is narrow inside a docs page, so cases open at a small custom device size.
-  const query = [`device=${options?.device ?? "320x240"}`, ...(options?.query === undefined ? [] : [options.query])].join("&")
-  const hash = `#/${caseId}?${query}`
+  const parts = [
+    ...(options?.device === undefined ? [] : [`device=${options.device}`]),
+    ...(options?.query === undefined ? [] : [options.query])
+  ]
+  const hash = `#/${caseId}${parts.length === 0 ? "" : `?${parts.join("&")}`}`
   const src = `/playground/${hash}`
   const frameSrc = `/playground/frame/${caseId}/`
   const previewHeight = options?.previewHeight ?? 260

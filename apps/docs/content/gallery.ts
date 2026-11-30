@@ -17,7 +17,7 @@ export const gallery: Page = {
     box(
       "Live playground",
       `<p>Open the Controls tab and change a prop, or open the Log tab and press the Dialog's trigger. Everything in the box is the running gallery.</p>` +
-        playground("Dialog/closed", { height: 560, query: "tab=log", device: "320x300", previewHeight: 320 }),
+        playground("Dialog/closed", { height: 560, query: "tab=log", previewHeight: 320 }),
       "live"
     ),
     box(
@@ -25,10 +25,10 @@ export const gallery: Page = {
       list([
         `<b>Sidebar:</b> cases grouped by ${c("group")} and component. ${c("/")} focuses the search. Up and Down move through the list from the search field or the list.`,
         `<b>Case chips</b> above the stage switch between a component's cases.`,
-        `<b>Stage:</b> the iframe has the device's real size, so media queries and breakpoints apply, and it is scaled with a CSS transform only.`,
-        `<b>Top bar:</b> device, Fit or 100% zoom, the case theme, copy link, and the gallery's own theme (Auto follows the system).`
+        `<b>Stage:</b> defaults to Responsive (fills the stage at 1:1 with no frame). Pick a fixed device to give the iframe that device's real size, scaled with a CSS transform only.`,
+        `<b>Top bar:</b> device, Fit or 100% zoom (for fixed devices), the case theme, copy link, and the gallery's own theme (Auto follows the system).`
       ]) +
-        `<p>Devices: Desktop 1440x900, Laptop 1280x800, Tablet 820x1180, iPhone 16 Pro 402x874, iPhone SE 375x667, Pixel 8 412x915, and a custom size.</p>`,
+        `<p>Devices: Responsive (default), Desktop 1440x900, Laptop 1280x800, Tablet 820x1180, iPhone 16 Pro 402x874, iPhone SE 375x667, Pixel 8 412x915, and a custom size.</p>`,
       "layout"
     ),
     box(
